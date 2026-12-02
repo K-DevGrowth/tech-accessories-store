@@ -3,10 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Container } from "./container";
-import { Menu, ShoppingCart, X } from "lucide-react";
+import { Menu, ShoppingCart, User, X } from "lucide-react";
 
 export interface NavbarProps {
-  activePage: "home" | "products" | "cart" | "admin";
+  activePage: "home" | "products" | "orders" | "cart" | "checkout" | "auth" | "admin";
   cartCount?: number;
   onOpenCart?: () => void;
   searchQuery?: string;
@@ -23,12 +23,13 @@ export function Navbar({ activePage, cartCount = 0, onOpenCart }: NavbarProps) {
   }> = [
     { key: "home", href: "/", label: "Trang chủ" },
     { key: "products", href: "/products", label: "Trang sản phẩm" },
+    { key: "orders", href: "/orders", label: "Đơn hàng" },
     { key: "admin", href: "/admin", label: "Admin dashboard" },
   ];
 
   return (
     <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-tech-border">
-      <Container className="flex items-center justify-between h-16 gap-6">
+      <Container className="flex items-center justify-between h-14 gap-6">
         {/* Brand Logo & Navigation Tabs */}
         <div className="flex items-center gap-8 h-full shrink-0">
           <Link href="/" className="flex items-center gap-1.5 group">
@@ -59,7 +60,20 @@ export function Navbar({ activePage, cartCount = 0, onOpenCart }: NavbarProps) {
         </div>
 
         {/* Right Side Actions */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
+          <Link
+            href="/auth"
+            aria-label="Đăng nhập hoặc đăng ký"
+            className={`inline-flex items-center justify-center gap-1.5 h-9 px-2.5 sm:px-3.5 rounded-lg text-xs font-semibold border transition-colors shrink-0 ${
+              activePage === "auth"
+                ? "bg-brand-indigo-light border-brand-indigo-border text-brand-primary"
+                : "bg-white border-tech-border text-brand-navy hover:border-brand-navy hover:bg-surface-card"
+            }`}
+          >
+            <User className="size-4" />
+            <span className="hidden sm:inline">Đăng nhập</span>
+          </Link>
+
           {onOpenCart ? (
             <button
               type="button"
@@ -136,6 +150,17 @@ export function Navbar({ activePage, cartCount = 0, onOpenCart }: NavbarProps) {
                 {item.label}
               </Link>
             ))}
+            <Link
+              href="/auth"
+              onClick={() => setMobileMenuOpen(false)}
+              className={`px-3 py-2.5 rounded-lg transition-colors ${
+                activePage === "auth"
+                  ? "bg-brand-indigo-light text-brand-primary font-semibold"
+                  : "text-text-secondary hover:bg-surface-card hover:text-brand-navy font-medium"
+              }`}
+            >
+              Đăng nhập / Đăng ký
+            </Link>
           </Container>
         </div>
       )}

@@ -71,10 +71,10 @@ export default function ProductPage({
         onRemoveItem={cart.removeVariant}
       />
 
-      <main className="flex-1 py-8 sm:py-10">
+      <main className="flex-1 py-5 sm:py-7">
         <Container>
-          <div className="flex items-baseline justify-between gap-4 mb-5">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-brand-navy">
+          <div className="flex items-baseline justify-between gap-4 mb-3.5">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-brand-navy">
               Trang sản phẩm
             </h1>
             <span className="text-xs text-text-muted tabular-nums">
@@ -83,7 +83,7 @@ export default function ProductPage({
           </div>
 
           {/* Simple Category Tabs + Sort */}
-          <div className="border-y border-tech-border py-3 mb-7 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="border-y border-tech-border py-2.5 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div
               role="tablist"
               aria-label="Danh mục sản phẩm"
@@ -152,7 +152,7 @@ export default function ProductPage({
               </Button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
               {filteredProducts.map((product, index) => {
                 const { variantId, ...cardProps } = getProductDisplay(product);
                 return (
@@ -176,7 +176,7 @@ export default function ProductPage({
         </Container>
       </main>
 
-      <footer className="py-8 border-t border-tech-border bg-white text-xs text-text-muted">
+      <footer className="py-5 border-t border-tech-border bg-white text-xs text-text-muted">
         <Container className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <span>
             <strong className="font-bold text-brand-navy">TECHGEAR</strong> ·

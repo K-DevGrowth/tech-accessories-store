@@ -21,13 +21,13 @@ import {
   ReceiptText,
   Store,
   ExternalLink,
+  LogIn,
 } from "lucide-react";
 
 interface MenuItem {
   title: string;
   url: string;
   icon: React.ComponentType<{ className?: string }>;
-  badge?: string;
 }
 
 const items: MenuItem[] = [
@@ -48,9 +48,8 @@ const items: MenuItem[] = [
   },
   {
     title: "Đơn hàng",
-    url: "#",
+    url: "/admin/orders",
     icon: ReceiptText,
-    badge: "Sắp có",
   },
 ];
 
@@ -90,7 +89,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             <SidebarMenu className="gap-1">
               {items.map((item) => {
                 const Icon = item.icon;
-                const isActive = pathname === item.url;
+                const isActive =
+                  item.url === "/admin"
+                    ? pathname === "/admin"
+                    : pathname.startsWith(item.url);
 
                 return (
                   <SidebarMenuItem key={item.title}>
@@ -106,11 +108,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                         className={`size-4 shrink-0 ${isActive ? "text-brand-accent" : "text-slate-400"}`}
                       />
                       <span className="truncate flex-1">{item.title}</span>
-                      {item.badge && (
-                        <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-100 text-slate-500 border border-slate-200">
-                          {item.badge}
-                        </span>
-                      )}
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 );
@@ -120,9 +117,18 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarGroup>
       </SidebarContent>
 
-      {/* 3. Footer with quick link to store */}
+      {/* 3. Footer with quick links */}
       <SidebarFooter className="border-t border-slate-100 p-2 mt-auto">
-        <SidebarMenu>
+        <SidebarMenu className="gap-1">
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              render={<Link href="/admin/login" />}
+              className="h-9 px-3 text-xs text-slate-600 hover:text-slate-950 hover:bg-slate-100 rounded-lg transition-colors"
+            >
+              <LogIn className="size-4 shrink-0 text-slate-500" />
+              <span className="truncate flex-1">Đăng nhập quản trị</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton
               render={<Link href="/" />}

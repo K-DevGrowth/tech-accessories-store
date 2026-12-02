@@ -46,25 +46,25 @@ export default function HomePageView({
       />
 
       <main className="flex-1">
-        {/* Simple Hero */}
-        <section className="py-10 sm:py-14 border-b border-tech-border">
+        {/* Compact Hero */}
+        <section className="py-6 sm:py-8 border-b border-tech-border">
           <Container>
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-              <div className="lg:col-span-6 space-y-4">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+              <div className="lg:col-span-7 space-y-3">
                 <span className="tech-caption block">PHỤ KIỆN CÔNG NGHỆ</span>
-                <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-brand-navy leading-tight">
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-brand-navy leading-tight">
                   Sạc GaN, pin dự phòng và âm thanh di động.
                 </h1>
-                <p className="text-sm sm:text-base text-text-secondary max-w-lg leading-relaxed">
+                <p className="text-sm text-text-secondary max-w-lg leading-relaxed">
                   Thiết bị gọn nhẹ, đúng công suất PD 3.1 cho laptop, điện thoại
                   và góc làm việc hằng ngày.
                 </p>
-                <div className="pt-2">
+                <div className="pt-1">
                   <Link href="/products">
                     <Button
                       variant="primary"
                       size="lg"
-                      className="h-10 px-5 rounded-lg font-semibold cursor-pointer"
+                      className="h-9 px-4 rounded-lg font-semibold cursor-pointer"
                     >
                       <span>Xem sản phẩm</span>
                       <ArrowRight className="size-4" />
@@ -73,15 +73,15 @@ export default function HomePageView({
                 </div>
               </div>
 
-              <div className="lg:col-span-6">
-                <div className="relative aspect-4/3 w-full rounded-2xl overflow-hidden bg-surface-card border border-tech-border">
+              <div className="lg:col-span-5">
+                <div className="relative aspect-[16/10] w-full max-h-60 rounded-2xl overflow-hidden bg-surface-card border border-tech-border">
                   <Image
                     src="/images/powerbank.jpg"
                     alt="Pin sạc dự phòng và phụ kiện công nghệ TechGear"
                     fill
                     preload
                     loading="eager"
-                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    sizes="(max-width: 1024px) 100vw, 42vw"
                     className="object-cover"
                   />
                 </div>
@@ -91,22 +91,22 @@ export default function HomePageView({
         </section>
 
         {/* Featured Products */}
-        <section className="py-12 sm:py-16">
+        <section className="py-7 sm:py-9">
           <Container>
-            <div className="flex items-baseline justify-between gap-4 mb-7">
-              <h2 className="text-xl sm:text-2xl font-bold text-brand-navy tracking-tight">
+            <div className="flex items-baseline justify-between gap-4 mb-5">
+              <h2 className="text-lg sm:text-xl font-bold text-brand-navy tracking-tight">
                 Sản phẩm nổi bật
               </h2>
               <Link
                 href="/products"
-                className="inline-flex items-center gap-1 text-sm font-medium text-brand-primary hover:text-brand-primary-hover transition-colors"
+                className="inline-flex items-center gap-1 text-xs sm:text-sm font-medium text-brand-primary hover:text-brand-primary-hover transition-colors"
               >
                 <span>Xem tất cả ({products.length})</span>
                 <ArrowRight className="size-4" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
               {featuredProducts.map((product) => {
                 const { variantId, ...cardProps } = getProductDisplay(product);
                 return (
@@ -129,7 +129,7 @@ export default function HomePageView({
         </section>
       </main>
 
-      <footer className="py-8 border-t border-tech-border bg-white text-xs text-text-muted">
+      <footer className="py-5 border-t border-tech-border bg-white text-xs text-text-muted">
         <Container className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <span>
             <strong className="font-bold text-brand-navy">TECHGEAR</strong> ·

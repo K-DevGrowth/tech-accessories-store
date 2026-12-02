@@ -113,10 +113,10 @@ export default function ProductDetailView({
         onRemoveItem={cart.removeVariant}
       />
 
-      <main className="flex-1 py-8 sm:py-12">
+      <main className="flex-1 py-5 sm:py-7">
         <Container>
           {/* Breadcrumb */}
-          <Breadcrumb className="mb-6">
+          <Breadcrumb className="mb-4">
             <BreadcrumbList className="text-xs text-text-muted">
               <BreadcrumbItem>
                 <BreadcrumbLink render={<Link href="/" />}>
@@ -139,10 +139,10 @@ export default function ProductDetailView({
           </Breadcrumb>
 
           {/* Product Detail Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
             {/* Large Product Imagery */}
-            <div className="lg:col-span-7 space-y-3">
-              <div className="relative aspect-4/3 w-full rounded-2xl overflow-hidden bg-surface-card border border-tech-border">
+            <div className="lg:col-span-6 space-y-2.5">
+              <div className="relative aspect-[16/11] max-h-[380px] w-full rounded-2xl overflow-hidden bg-surface-card border border-tech-border">
                 {displayImageUrl ? (
                   <Image
                     src={displayImageUrl}
@@ -150,7 +150,7 @@ export default function ProductDetailView({
                     fill
                     preload
                     loading="eager"
-                    sizes="(max-width: 1024px) 100vw, 58vw"
+                    sizes="(max-width: 1024px) 100vw, 50vw"
                     className="object-cover"
                   />
                 ) : (
@@ -161,7 +161,7 @@ export default function ProductDetailView({
               </div>
 
               {product.images.length > 1 && (
-                <div className="grid grid-cols-4 gap-3">
+                <div className="grid grid-cols-5 gap-2.5">
                   {product.images.map((img) => {
                     const isSelected = displayImageUrl === img.url;
                     return (
@@ -180,7 +180,7 @@ export default function ProductDetailView({
                           src={img.url}
                           alt={img.alt ?? product.name}
                           fill
-                          sizes="(max-width: 1024px) 25vw, 14vw"
+                          sizes="(max-width: 1024px) 20vw, 10vw"
                           className="object-cover"
                         />
                       </button>
@@ -191,8 +191,8 @@ export default function ProductDetailView({
             </div>
 
             {/* Product Information */}
-            <div className="lg:col-span-5 space-y-6">
-              <div className="space-y-2.5">
+            <div className="lg:col-span-6 space-y-4">
+              <div className="space-y-2">
                 <div className="flex items-center gap-2.5 flex-wrap">
                   <Badge variant="brand">{product.category.name}</Badge>
                   <span className="text-xs font-medium text-text-muted">
@@ -209,14 +209,14 @@ export default function ProductDetailView({
                   )}
                 </div>
 
-                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-brand-navy leading-snug">
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-brand-navy leading-snug">
                   {product.name}
                 </h1>
               </div>
 
               {/* Price & Specific Stock State */}
-              <div className="py-4 border-y border-tech-border flex items-center justify-between gap-4">
-                <span className="text-2xl sm:text-3xl font-extrabold text-brand-navy tabular-nums">
+              <div className="py-3 border-y border-tech-border flex items-center justify-between gap-4">
+                <span className="text-2xl font-extrabold text-brand-navy tabular-nums">
                   {formatVnd(price)}
                 </span>
 
@@ -226,14 +226,14 @@ export default function ProductDetailView({
               </div>
 
               {product.description && (
-                <p className="text-sm sm:text-base text-text-secondary leading-relaxed">
+                <p className="text-sm text-text-secondary leading-relaxed">
                   {product.description}
                 </p>
               )}
 
               {/* Variant Selector (shown only when multiple variants exist) */}
               {activeVariants.length > 1 && (
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <span className="text-xs font-medium text-text-muted">
                     Phiên bản
                   </span>
@@ -262,22 +262,17 @@ export default function ProductDetailView({
                 </div>
               )}
 
-              {/* Attributes & SKU */}
+              {/* Attributes & SKU (2-col compact grid) */}
               {(attributeEntries.length > 0 || currentVariant?.sku) && (
-                <dl className="rounded-xl bg-surface-card border border-tech-border p-4 space-y-2.5 text-xs">
+                <dl className="rounded-xl bg-surface-card border border-tech-border p-3.5 grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                   {attributeEntries.map(([key, value]) => (
-                    <div
-                      key={key}
-                      className="flex items-center justify-between gap-4"
-                    >
+                    <div key={key} className="space-y-0.5">
                       <dt className="text-text-muted">{key}</dt>
-                      <dd className="font-medium text-brand-navy text-right">
-                        {value}
-                      </dd>
+                      <dd className="font-semibold text-brand-navy">{value}</dd>
                     </div>
                   ))}
                   {currentVariant?.sku && (
-                    <div className="flex items-center justify-between gap-4 pt-2 border-t border-tech-border-subtle">
+                    <div className="space-y-0.5">
                       <dt className="text-text-muted">Mã SKU</dt>
                       <dd className="font-mono text-text-secondary">
                         {currentVariant.sku}
@@ -288,10 +283,10 @@ export default function ProductDetailView({
               )}
 
               {/* Quantity (1..MAX_QTY_PER_LINE) & Add to Cart */}
-              <div className="space-y-3 pt-1">
+              <div className="space-y-2.5 pt-1">
                 <div className="flex items-center gap-3">
                   <div
-                    className="inline-flex items-center h-11 rounded-lg border border-tech-border bg-white shrink-0"
+                    className="inline-flex items-center h-10 rounded-lg border border-tech-border bg-white shrink-0"
                     aria-label="Chọn số lượng"
                   >
                     <button
@@ -301,7 +296,7 @@ export default function ProductDetailView({
                         setQuantity((prev) => Math.max(1, prev - 1))
                       }
                       aria-label="Giảm số lượng"
-                      className="size-10 inline-flex items-center justify-center text-text-secondary hover:text-brand-navy disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                      className="size-9 inline-flex items-center justify-center text-text-secondary hover:text-brand-navy disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                     >
                       <Minus className="size-3.5" />
                     </button>
@@ -315,7 +310,7 @@ export default function ProductDetailView({
                         setQuantity((prev) => Math.min(maxAddable, prev + 1))
                       }
                       aria-label="Tăng số lượng"
-                      className="size-10 inline-flex items-center justify-center text-text-secondary hover:text-brand-navy disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                      className="size-9 inline-flex items-center justify-center text-text-secondary hover:text-brand-navy disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                     >
                       <Plus className="size-3.5" />
                     </button>
@@ -334,7 +329,7 @@ export default function ProductDetailView({
                         );
                       }
                     }}
-                    className="flex-1 h-11 rounded-lg font-semibold cursor-pointer"
+                    className="flex-1 h-10 rounded-lg font-semibold cursor-pointer"
                   >
                     {!inStock ? (
                       <span>Tạm hết hàng</span>
@@ -368,15 +363,15 @@ export default function ProductDetailView({
             </div>
           </div>
 
-          {/* Minimal Product Reviews Section */}
-          <section className="mt-12 pt-10 border-t border-tech-border">
-            <div className="flex items-baseline justify-between gap-4 mb-6">
-              <h2 className="text-lg sm:text-xl font-bold text-brand-navy">
+          {/* Minimal Product Reviews Section (2-col grid) */}
+          <section className="mt-8 pt-6 border-t border-tech-border">
+            <div className="flex items-baseline justify-between gap-4 mb-4">
+              <h2 className="text-base sm:text-lg font-bold text-brand-navy">
                 Đánh giá sản phẩm
               </h2>
               {averageRating && (
-                <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-brand-navy">
-                  <Star className="size-4 fill-amber-400 text-amber-400" />
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-navy">
+                  <Star className="size-3.5 fill-amber-400 text-amber-400" />
                   <span className="tabular-nums font-bold">
                     {averageRating}/5
                   </span>
@@ -388,16 +383,19 @@ export default function ProductDetailView({
             </div>
 
             {visibleReviews.length === 0 ? (
-              <p className="text-sm text-text-muted">
+              <p className="text-xs sm:text-sm text-text-muted">
                 Chưa có đánh giá nào cho sản phẩm này.
               </p>
             ) : (
-              <div className="divide-y divide-tech-border-subtle border border-tech-border rounded-2xl bg-white px-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 {visibleReviews.map((review) => (
-                  <div key={review.id} className="py-4 space-y-1.5">
+                  <div
+                    key={review.id}
+                    className="rounded-xl border border-tech-border bg-white p-4 space-y-1.5"
+                  >
                     <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <span className="text-sm font-semibold text-brand-navy">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-semibold text-brand-navy">
                           {review.user.name}
                         </span>
                         <div
@@ -407,7 +405,7 @@ export default function ProductDetailView({
                           {Array.from({ length: 5 }).map((_, idx) => (
                             <Star
                               key={idx}
-                              className={`size-3.5 ${
+                              className={`size-3 ${
                                 idx < review.rating
                                   ? "fill-amber-400 text-amber-400"
                                   : "text-slate-200"
@@ -416,13 +414,13 @@ export default function ProductDetailView({
                           ))}
                         </div>
                       </div>
-                      <span className="text-xs text-text-subtle tabular-nums">
+                      <span className="text-[11px] text-text-subtle tabular-nums">
                         {formatReviewDate(review.createdAt)}
                       </span>
                     </div>
 
                     {review.comment && (
-                      <p className="text-sm text-text-secondary leading-relaxed">
+                      <p className="text-xs text-text-secondary leading-relaxed">
                         {review.comment}
                       </p>
                     )}
@@ -434,7 +432,7 @@ export default function ProductDetailView({
         </Container>
       </main>
 
-      <footer className="py-8 border-t border-tech-border bg-white text-xs text-text-muted">
+      <footer className="py-5 border-t border-tech-border bg-white text-xs text-text-muted">
         <Container className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <span>
             <strong className="font-bold text-brand-navy">TECHGEAR</strong> ·

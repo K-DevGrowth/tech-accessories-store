@@ -44,9 +44,9 @@ export default function CartPageView({
     <div className="min-h-screen flex flex-col bg-surface-canvas text-text-main selection:bg-brand-primary selection:text-white font-sans antialiased">
       <Navbar activePage="cart" cartCount={cart.totalCount} />
 
-      <main className="flex-1 py-8 sm:py-12">
+      <main className="flex-1 py-5 sm:py-7">
         <Container>
-          <Breadcrumb className="mb-6">
+          <Breadcrumb className="mb-4">
             <BreadcrumbList className="text-xs text-text-muted">
               <BreadcrumbItem>
                 <BreadcrumbLink render={<Link href="/" />}>
@@ -62,12 +62,12 @@ export default function CartPageView({
             </BreadcrumbList>
           </Breadcrumb>
 
-          <div className="flex items-baseline justify-between gap-4 mb-6">
+          <div className="flex items-baseline justify-between gap-4 mb-4">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-brand-navy">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-brand-navy">
                 Giỏ hàng
               </h1>
-              <p className="text-xs sm:text-sm text-text-muted mt-1">
+              <p className="text-xs text-text-muted mt-0.5">
                 Tối đa {MAX_QTY_PER_LINE} sản phẩm cho mỗi phiên bản.
               </p>
             </div>
@@ -148,12 +148,12 @@ export default function CartPageView({
                     return (
                       <div
                         key={variant.id}
-                        className={`p-4 sm:p-5 flex flex-col sm:flex-row gap-4 ${
+                        className={`p-3.5 sm:p-4 flex flex-col sm:flex-row gap-3.5 ${
                           unavailable ? "bg-surface-card/50" : ""
                         }`}
                       >
                         {/* Thumbnail */}
-                        <div className="relative w-full sm:w-28 aspect-4/3 rounded-xl overflow-hidden bg-surface-card border border-tech-border shrink-0">
+                        <div className="relative w-full sm:w-24 aspect-4/3 rounded-xl overflow-hidden bg-surface-card border border-tech-border shrink-0">
                           {thumbUrl ? (
                             <Image
                               src={thumbUrl}
@@ -327,12 +327,12 @@ export default function CartPageView({
               </div>
 
               {/* Simple Summary */}
-              <aside className="lg:col-span-4 rounded-2xl border border-tech-border bg-surface-card p-6 space-y-4">
-                <h2 className="text-base font-bold text-brand-navy">
+              <aside className="lg:col-span-4 rounded-2xl border border-tech-border bg-surface-card p-5 space-y-3.5">
+                <h2 className="text-sm font-bold text-brand-navy">
                   Tóm tắt giỏ hàng
                 </h2>
 
-                <div className="space-y-2.5 text-sm border-y border-tech-border py-4">
+                <div className="space-y-2 text-xs sm:text-sm border-y border-tech-border py-3">
                   <div className="flex items-center justify-between text-text-secondary">
                     <span>Số lượng hợp lệ</span>
                     <span className="font-medium text-brand-navy tabular-nums">
@@ -356,6 +356,19 @@ export default function CartPageView({
                   </p>
                 )}
 
+                {cart.activeCount > 0 && (
+                  <Link href="/checkout" className="block">
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="lg"
+                      className="w-full h-10 rounded-lg font-semibold cursor-pointer"
+                    >
+                      Tiến hành đặt hàng
+                    </Button>
+                  </Link>
+                )}
+
                 <Link
                   href="/products"
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-primary hover:text-brand-primary-hover transition-colors"
@@ -369,7 +382,7 @@ export default function CartPageView({
         </Container>
       </main>
 
-      <footer className="py-8 border-t border-tech-border bg-white text-xs text-text-muted">
+      <footer className="py-5 border-t border-tech-border bg-white text-xs text-text-muted">
         <Container className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <span>
             <strong className="font-bold text-brand-navy">TECHGEAR</strong> ·

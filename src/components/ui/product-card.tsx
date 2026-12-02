@@ -33,7 +33,7 @@ export function ProductCard({
   onAddToCart,
 }: ProductCardProps) {
   const imageStage = (
-    <div className="relative aspect-4/3 w-full bg-surface-card overflow-hidden">
+    <div className="relative aspect-[16/10] w-full bg-surface-card overflow-hidden">
       {image ? (
         <Image
           src={image}
@@ -61,7 +61,7 @@ export function ProductCard({
         imageStage
       )}
 
-      <div className="p-4 flex flex-col flex-1">
+      <div className="p-3.5 flex flex-col flex-1">
         {(categoryLabel || brandLabel) && (
           <div className="flex items-center justify-between gap-2 text-[11px] mb-1">
             <span className="font-medium text-brand-primary truncate">
@@ -87,12 +87,12 @@ export function ProductCard({
         </h3>
 
         {specLine && (
-          <p className="text-xs text-text-muted mt-1 mb-3 truncate">
+          <p className="text-xs text-text-muted mt-1 mb-2 truncate">
             {specLine}
           </p>
         )}
 
-        <div className="mt-auto pt-3 border-t border-tech-border-subtle flex items-center justify-between gap-2">
+        <div className="mt-auto pt-2.5 border-t border-tech-border-subtle flex items-center justify-between gap-2">
           <span className="text-sm sm:text-base font-bold text-brand-navy tabular-nums">
             {price}
           </span>
