@@ -1,6 +1,5 @@
 "use client";
 
-import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -12,39 +11,38 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { deleteCategory } from "../category-actions";
-import type { DeleteCategoryResult } from "../category-actions";
+import type { ActionResult } from "@/lib/action-result";
+import { useActionState, useState } from "react";
+import type { Category } from "@/db/schema";
 
-export function DeleteCategoryDialog({
-  id,
-  name,
-}: {
-  id: number;
-  name: string;
-}) {
+type DeleteCategoryDialogProps = Pick<Category, "id" | "name">;
+
+export function DeleteCategoryDialog({ id, name }: DeleteCategoryDialogProps) {
   const [open, setOpen] = useState(false);
 
-  // state: kết quả lần gọi gần nhất ({ ok, error } hoặc null khi chưa gọi)
-  // formAction: truyền vào <form action>, isPending: đang chờ server
-  const [state, formAction, isPending] =
-    useActionState<DeleteCategoryResult | null>(() => deleteCategory(id), null);
+  const [state, formAction, isPending] = useActionState<ActionResult | null>(
+    () => deleteCategory(id),
+    null,
+  );
 
-  const error = state && !state.ok ? state.error : null;
+  const error = state && !state.success ? state.error : null;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <button type="button" className="text-red-600 hover:underline" />
+          <Button type="button" variant="destructive">
+            Xóa
+          </Button>
         }
-      >
-        Xóa
-      </DialogTrigger>
+      ></DialogTrigger>
 
-      <DialogContent className="sm:max-w-md">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>Xóa danh mục</DialogTitle>
           <DialogDescription>
-            Bạn chắc chắn muốn xóa “{name}”? Thao tác này không thể hoàn tác.
+            Bạn chắc chắn muốn xóa &quot;{name}&quot;? Thao tác này không thể
+            hoàn tác.
           </DialogDescription>
         </DialogHeader>
 
@@ -52,12 +50,7 @@ export function DeleteCategoryDialog({
 
         <form action={formAction}>
           <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setOpen(false)}
-              disabled={isPending}
-            >
+            <Button type="button" variant="outline" disabled={isPending}>
               Hủy
             </Button>
             <Button type="submit" variant="destructive" disabled={isPending}>

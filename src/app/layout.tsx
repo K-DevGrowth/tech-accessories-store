@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Geist } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { cn } from "@/lib/utils";
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
+const geist = Geist({
+  subsets: ["latin", "vietnamese"],
+  variable: "--font-geist-sans",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin", "vietnamese"],
+  variable: "--font-geist-mono",
+});
 
 export const metadata: Metadata = {
   title: "TechGear | Phụ Kiện Công Nghệ & Sạc GaN Cao Cấp",
@@ -21,12 +29,12 @@ export default function RootLayout({
       lang="vi"
       className={cn(
         "h-full antialiased scroll-smooth",
-        "font-sans",
         geist.variable,
+        geistMono.variable,
       )}
       data-scroll-behavior="smooth"
     >
-      <body className="min-h-full flex flex-col bg-surface-canvas text-surface-foreground font-sans">
+      <body className="min-h-full flex flex-col bg-surface-canvas text-text-main font-sans">
         {children}
       </body>
     </html>

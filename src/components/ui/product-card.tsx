@@ -1,105 +1,111 @@
 import React from "react";
-import { Button } from "./button";
+import Image from "next/image";
+import { Check, Plus } from "lucide-react";
 
 export interface ProductCardProps {
-  id: string | number;
   title: string;
-  subtitle?: string;
+  categoryLabel?: string;
+  brandLabel?: string;
   image?: string;
-  specs?: string[];
+  imageAlt?: string;
+  specLine?: string;
   price: string;
-  originalPrice?: string;
-  tag?: string;
-  onAddToCart?: (id: string | number) => void;
+  inStock?: boolean;
+  eager?: boolean;
+  inCartQuantity?: number;
+  onAddToCart?: () => void;
 }
 
 export function ProductCard({
-  id,
   title,
-  subtitle,
+  categoryLabel,
+  brandLabel,
   image,
-  specs = [],
+  imageAlt,
+  specLine,
   price,
-  originalPrice,
-  tag,
+  inStock = true,
+  eager = false,
+  inCartQuantity = 0,
   onAddToCart,
 }: ProductCardProps) {
   return (
-    <div className="group relative flex flex-col h-full bg-white rounded-2xl border border-slate-200/80 hover:border-slate-300 transition-all duration-300 hover:shadow-tech-hover overflow-hidden">
-      {/* Product Image Stage */}
-      <div className="relative aspect-square w-full bg-[#F6F7F9] flex items-center justify-center p-6 overflow-hidden">
-        {tag && (
-          <span className="absolute top-3.5 left-3.5 z-10 text-[10px] font-bold font-mono uppercase tracking-wider px-2 py-0.5 rounded-md bg-brand-navy text-brand-accent border border-indigo-500/20">
-            {tag}
-          </span>
-        )}
-
+    <article className="group flex flex-col h-full bg-white rounded-2xl border border-tech-border hover:border-tech-border-strong transition-all duration-200 hover:shadow-tech-card overflow-hidden">
+      <div className="relative aspect-4/3 w-full bg-surface-card overflow-hidden">
         {image ? (
-          <img
+          <Image
             src={image}
-            alt={title}
-            loading="lazy"
-            className="w-full h-full object-cover rounded-xl transition-transform duration-500 ease-out group-hover:scale-105"
+            alt={imageAlt ?? title}
+            fill
+            loading={eager ? "eager" : undefined}
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="w-24 h-24 rounded-2xl bg-slate-900 flex items-center justify-center text-white font-mono font-bold text-lg">
-            TECH
+          <div className="w-full h-full flex items-center justify-center bg-brand-navy text-white font-mono text-xs tracking-widest">
+            TECHGEAR
+          </div>
+        )}
+      </div>
+
+      <div className="p-4 flex flex-col flex-1">
+        {(categoryLabel || brandLabel) && (
+          <div className="flex items-center justify-between gap-2 text-[11px] mb-1">
+            <span className="font-medium text-brand-primary truncate">
+              {categoryLabel}
+            </span>
+            {brandLabel && (
+              <span className="text-text-subtle shrink-0">{brandLabel}</span>
+            )}
           </div>
         )}
 
-        {/* Floating Quick Action */}
-        <div className="absolute inset-x-4 bottom-4 translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-200 z-10">
-          <Button
-            size="sm"
-            variant="primary"
-            className="w-full font-bold shadow-md"
-            onClick={() => onAddToCart?.(id)}
-          >
-            + Thêm vào giỏ
-          </Button>
-        </div>
-      </div>
+        <h3 className="font-semibold text-brand-navy text-sm leading-snug line-clamp-2">
+          {title}
+        </h3>
 
-      {/* Product Details */}
-      <div className="p-5 flex flex-col flex-1 justify-between">
-        <div>
-          {/* Subtle spec line */}
-          {specs.length > 0 && (
-            <p className="text-[11px] font-mono text-slate-500 tracking-wide uppercase mb-1.5">
-              {specs.join(" • ")}
-            </p>
-          )}
+        {specLine && (
+          <p className="text-xs text-text-muted mt-1 mb-3 truncate">
+            {specLine}
+          </p>
+        )}
 
-          {/* Title */}
-          <h3 className="font-bold text-slate-900 text-sm sm:text-base leading-snug line-clamp-2 group-hover:text-brand-primary transition-colors">
-            {title}
-          </h3>
-
-          {/* Subtitle */}
-          {subtitle && (
-            <p className="text-xs text-slate-500 mt-1 line-clamp-1">
-              {subtitle}
-            </p>
-          )}
-        </div>
-
-        {/* Pricing */}
-        <div className="mt-4 pt-3 border-t border-slate-100 flex items-baseline justify-between">
-          <div className="flex items-baseline gap-2">
-            <span className="text-lg font-black text-slate-950 font-mono tracking-tight">
-              {price}
-            </span>
-            {originalPrice && (
-              <span className="text-xs text-slate-400 line-through">
-                {originalPrice}
-              </span>
-            )}
-          </div>
-          <span className="text-[11px] font-semibold text-slate-400">
-            Chính hãng
+        <div className="mt-auto pt-3 border-t border-tech-border-subtle flex items-center justify-between gap-2">
+          <span className="text-sm sm:text-base font-bold text-brand-navy tabular-nums">
+            {price}
           </span>
+
+          {onAddToCart && (
+            <button
+              type="button"
+              disabled={!inStock}
+              onClick={onAddToCart}
+              aria-label={`Thêm ${title} vào giỏ hàng`}
+              className={`inline-flex items-center gap-1 h-8 px-2.5 rounded-lg text-xs font-medium border transition-colors shrink-0 ${
+                !inStock
+                  ? "bg-surface-card border-tech-border text-text-subtle cursor-not-allowed"
+                  : inCartQuantity > 0
+                    ? "bg-brand-indigo-light border-brand-indigo-border text-brand-primary cursor-pointer"
+                    : "bg-white border-tech-border text-brand-navy hover:border-brand-navy hover:bg-surface-card cursor-pointer"
+              }`}
+            >
+              {!inStock ? (
+                <span>Hết hàng</span>
+              ) : inCartQuantity > 0 ? (
+                <>
+                  <Check className="size-3.5" />
+                  <span className="tabular-nums">{inCartQuantity}</span>
+                </>
+              ) : (
+                <>
+                  <Plus className="size-3.5" />
+                  <span>Thêm</span>
+                </>
+              )}
+            </button>
+          )}
         </div>
       </div>
-    </div>
+    </article>
   );
 }

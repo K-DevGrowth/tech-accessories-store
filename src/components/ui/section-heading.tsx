@@ -18,13 +18,14 @@ export function SectionHeading({
   className = "",
 }: SectionHeadingProps) {
   const alignmentClass = align === "center" ? "text-center items-center" : "text-left items-start";
-  const titleColor = theme === "dark" ? "text-white" : "text-slate-900";
-  const descColor = theme === "dark" ? "text-slate-300" : "text-slate-600";
+  const titleColor = theme === "dark" ? "text-white" : "text-brand-navy";
+  const descColor = theme === "dark" ? "text-slate-300" : "text-text-secondary";
+  const eyebrowColor = theme === "dark" ? "text-indigo-300" : "text-brand-primary";
 
   return (
-    <div className={`flex flex-col mb-10 sm:mb-14 ${alignmentClass} ${className}`.trim()}>
+    <div className={`flex flex-col mb-10 sm:mb-12 ${alignmentClass} ${className}`.trim()}>
       {eyebrow && (
-        <span className="tech-caption mb-2.5 font-bold tracking-widest text-brand-primary">
+        <span className={`tech-caption mb-2 font-bold tracking-widest ${eyebrowColor}`}>
           {eyebrow}
         </span>
       )}
@@ -32,7 +33,7 @@ export function SectionHeading({
         {title}
       </h2>
       {description && (
-        <p className={`tech-subheading mt-3 max-w-2xl ${descColor}`}>
+        <p className={`mt-2.5 text-sm sm:text-base leading-relaxed max-w-2xl ${descColor}`}>
           {description}
         </p>
       )}

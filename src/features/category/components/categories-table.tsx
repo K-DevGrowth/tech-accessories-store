@@ -1,6 +1,6 @@
 import type { Category } from "@/db/schema/catalog";
 import { DeleteCategoryDialog } from "./delete-category-dialog";
-import { EditCategoryDialog } from "./edit-category-dialog";
+import { UpdateCategoryDialog } from "./update-category-dialog";
 
 export default function CategoriesTable({
   categories,
@@ -14,7 +14,6 @@ export default function CategoriesTable({
           <th className="px-4 py-3 font-medium">Thứ tự</th>
           <th className="px-4 py-3 font-medium">Tên danh mục</th>
           <th className="px-4 py-3 font-medium">Slug</th>
-          <th className="px-4 py-3 font-medium">Ngày tạo</th>
           <th className="px-4 py-3 text-right font-medium">Thao tác</th>
         </tr>
       </thead>
@@ -35,12 +34,15 @@ export default function CategoriesTable({
               <td className="px-4 py-3 font-mono text-xs text-gray-600">
                 {item.slug}
               </td>
-              <td className="px-4 py-3 text-gray-500">
-                {new Date(item.createdAt).toLocaleDateString("vi-VN")}
-              </td>
+
               <td className="px-4 py-3 text-right">
                 <div className="inline-flex items-center gap-3">
-                  <EditCategoryDialog category={item} />
+                  <UpdateCategoryDialog
+                    name={item.name}
+                    slug={item.slug}
+                    sortOrder={item.sortOrder}
+                    id={item.id}
+                  />
                   <DeleteCategoryDialog id={item.id} name={item.name} />
                 </div>
               </td>

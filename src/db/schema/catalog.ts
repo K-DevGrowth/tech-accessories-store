@@ -30,6 +30,8 @@ export const brands = pgTable("brands", {
   createdAt: createdAt(),
 });
 
+export type Brand = typeof brands.$inferSelect;
+
 // Sản phẩm
 export const products = pgTable(
   "products",
@@ -104,3 +106,7 @@ export const productVariants = pgTable(
     check("product_variants_stock_check", sql`${t.stock} >= 0`),
   ],
 );
+
+export type Product = typeof products.$inferSelect;
+export type ProductImage = typeof productImages.$inferSelect;
+export type ProductVariant = typeof productVariants.$inferSelect;
