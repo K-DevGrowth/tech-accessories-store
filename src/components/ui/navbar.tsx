@@ -6,7 +6,7 @@ import { Container } from "./container";
 import { Menu, ShoppingCart, X } from "lucide-react";
 
 export interface NavbarProps {
-  activePage: "home" | "products" | "admin";
+  activePage: "home" | "products" | "cart" | "admin";
   cartCount?: number;
   onOpenCart?: () => void;
   searchQuery?: string;
@@ -60,7 +60,7 @@ export function Navbar({ activePage, cartCount = 0, onOpenCart }: NavbarProps) {
 
         {/* Right Side Actions */}
         <div className="flex items-center gap-2.5">
-          {onOpenCart && (
+          {onOpenCart ? (
             <button
               type="button"
               onClick={onOpenCart}
@@ -73,6 +73,28 @@ export function Navbar({ activePage, cartCount = 0, onOpenCart }: NavbarProps) {
                 {cartCount}
               </span>
             </button>
+          ) : (
+            <Link
+              href="/cart"
+              aria-label={`Xem giỏ hàng (${cartCount} sản phẩm)`}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors shrink-0 shadow-tech-sm ${
+                activePage === "cart"
+                  ? "bg-brand-primary text-white"
+                  : "bg-brand-navy hover:bg-brand-navy-surface text-white"
+              }`}
+            >
+              <ShoppingCart className="size-4" />
+              <span>Giỏ hàng</span>
+              <span
+                className={`min-w-5 h-5 px-1 rounded-full text-[11px] font-bold tabular-nums flex items-center justify-center ${
+                  activePage === "cart"
+                    ? "bg-white text-brand-primary"
+                    : "bg-brand-primary text-white"
+                }`}
+              >
+                {cartCount}
+              </span>
+            </Link>
           )}
 
           {/* Mobile Hamburger Toggle */}

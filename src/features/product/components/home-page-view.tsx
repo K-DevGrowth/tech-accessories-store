@@ -41,13 +41,8 @@ export default function HomePageView({
         items={cart.items}
         totalCount={cart.totalCount}
         subtotal={cart.subtotal}
-        checkoutNote={cart.checkoutNote}
         onUpdateQuantity={cart.updateQuantity}
-        onCheckout={() =>
-          cart.setCheckoutNote(
-            "Đã lưu đơn nháp trong phiên hiện tại. Cổng thanh toán sẽ sớm được kết nối.",
-          )
-        }
+        onRemoveItem={cart.removeVariant}
       />
 
       <main className="flex-1">
