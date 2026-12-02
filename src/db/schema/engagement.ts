@@ -69,3 +69,5 @@ export const reviews = pgTable(
     check("reviews_rating_check", sql`${t.rating} between 1 and 5`),
   ],
 );
+
+export type Review = typeof reviews.$inferSelect;

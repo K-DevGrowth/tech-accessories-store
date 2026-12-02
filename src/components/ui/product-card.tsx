@@ -1,8 +1,10 @@
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Check, Plus } from "lucide-react";
 
 export interface ProductCardProps {
+  href?: string;
   title: string;
   categoryLabel?: string;
   brandLabel?: string;
@@ -17,6 +19,7 @@ export interface ProductCardProps {
 }
 
 export function ProductCard({
+  href,
   title,
   categoryLabel,
   brandLabel,
@@ -29,24 +32,34 @@ export function ProductCard({
   inCartQuantity = 0,
   onAddToCart,
 }: ProductCardProps) {
+  const imageStage = (
+    <div className="relative aspect-4/3 w-full bg-surface-card overflow-hidden">
+      {image ? (
+        <Image
+          src={image}
+          alt={imageAlt ?? title}
+          fill
+          loading={eager ? "eager" : undefined}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+          className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+        />
+      ) : (
+        <div className="w-full h-full flex items-center justify-center bg-brand-navy text-white font-mono text-xs tracking-widest">
+          TECHGEAR
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <article className="group flex flex-col h-full bg-white rounded-2xl border border-tech-border hover:border-tech-border-strong transition-all duration-200 hover:shadow-tech-card overflow-hidden">
-      <div className="relative aspect-4/3 w-full bg-surface-card overflow-hidden">
-        {image ? (
-          <Image
-            src={image}
-            alt={imageAlt ?? title}
-            fill
-            loading={eager ? "eager" : undefined}
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center bg-brand-navy text-white font-mono text-xs tracking-widest">
-            TECHGEAR
-          </div>
-        )}
-      </div>
+      {href ? (
+        <Link href={href} className="block">
+          {imageStage}
+        </Link>
+      ) : (
+        imageStage
+      )}
 
       <div className="p-4 flex flex-col flex-1">
         {(categoryLabel || brandLabel) && (
@@ -61,7 +74,16 @@ export function ProductCard({
         )}
 
         <h3 className="font-semibold text-brand-navy text-sm leading-snug line-clamp-2">
-          {title}
+          {href ? (
+            <Link
+              href={href}
+              className="hover:text-brand-primary transition-colors"
+            >
+              {title}
+            </Link>
+          ) : (
+            title
+          )}
         </h3>
 
         {specLine && (

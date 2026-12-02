@@ -2,12 +2,11 @@
 
 import { useMemo, useState } from "react";
 import type { ProductVariant } from "@/db/schema/catalog";
+import { MAX_QTY_PER_LINE } from "@/db/schema/rules";
 import {
   TECH_PRODUCTS,
   type ProductWithDetails,
 } from "../data/tech-products";
-
-const MAX_QTY_PER_VARIANT = 10; // BR-05: 1..10
 
 export interface CartEntry {
   product: ProductWithDetails;
@@ -33,16 +32,23 @@ export function useCart(products: ProductWithDetails[] = TECH_PRODUCTS) {
     return map;
   }, [products]);
 
-  const addVariantToCart = (variantId: number) => {
+  const addVariantToCart = (variantId: number, quantity = 1) => {
     const found = variantLookup.get(variantId);
-    if (!found || !found.variant.isActive || found.variant.stock <= 0) return;
+    if (
+      !found ||
+      !found.variant.isActive ||
+      found.variant.stock <= 0 ||
+      quantity <= 0
+    ) {
+      return;
+    }
 
-    const maxAllowed = Math.min(MAX_QTY_PER_VARIANT, found.variant.stock);
+    const maxAllowed = Math.min(MAX_QTY_PER_LINE, found.variant.stock);
     setQuantities((prev) => {
       const current = prev[variantId] ?? 0;
       return {
         ...prev,
-        [variantId]: Math.min(current + 1, maxAllowed),
+        [variantId]: Math.min(current + quantity, maxAllowed),
       };
     });
     setCheckoutNote(null);
@@ -51,8 +57,8 @@ export function useCart(products: ProductWithDetails[] = TECH_PRODUCTS) {
   const updateQuantity = (variantId: number, delta: number) => {
     const found = variantLookup.get(variantId);
     const maxAllowed = found
-      ? Math.min(MAX_QTY_PER_VARIANT, found.variant.stock)
-      : MAX_QTY_PER_VARIANT;
+      ? Math.min(MAX_QTY_PER_LINE, found.variant.stock)
+      : MAX_QTY_PER_LINE;
 
     setQuantities((prev) => {
       const next = Math.min((prev[variantId] ?? 0) + delta, maxAllowed);

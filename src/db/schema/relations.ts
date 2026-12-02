@@ -5,6 +5,7 @@ export const relations = defineRelations(schema, (r) => ({
   user: {
     sessions: r.many.session(),
     accounts: r.many.account(),
+    reviews: r.many.reviews(),
   },
   session: {
     user: r.one.user({
@@ -36,6 +37,7 @@ export const relations = defineRelations(schema, (r) => ({
     }),
     images: r.many.productImages(),
     variants: r.many.productVariants(),
+    reviews: r.many.reviews(),
   },
   productImages: {
     product: r.one.products({
@@ -48,6 +50,18 @@ export const relations = defineRelations(schema, (r) => ({
     product: r.one.products({
       from: r.productVariants.productId,
       to: r.products.id,
+      optional: false,
+    }),
+  },
+  reviews: {
+    product: r.one.products({
+      from: r.reviews.productId,
+      to: r.products.id,
+      optional: false,
+    }),
+    user: r.one.user({
+      from: r.reviews.userId,
+      to: r.user.id,
       optional: false,
     }),
   },

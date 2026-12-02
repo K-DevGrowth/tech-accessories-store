@@ -5,14 +5,20 @@ import type {
   ProductImage,
   ProductVariant,
 } from "@/db/schema/catalog";
+import type { Review } from "@/db/schema/engagement";
 
 export type SortOption = "featured" | "price-asc" | "price-desc";
+
+export interface ProductReviewWithUser extends Review {
+  user: { name: string };
+}
 
 export interface ProductWithDetails extends Product {
   category: Category;
   brand: Brand;
   images: ProductImage[];
   variants: ProductVariant[];
+  reviews?: ProductReviewWithUser[];
 }
 
 const SAMPLE_DATE = new Date("2026-01-01T00:00:00.000Z");
@@ -106,6 +112,42 @@ export const TECH_PRODUCTS: ProductWithDetails[] = [
         updatedAt: SAMPLE_DATE,
       },
     ],
+    reviews: [
+      {
+        id: 1,
+        userId: "user-1",
+        productId: 1,
+        orderId: 1001,
+        rating: 5,
+        comment:
+          "Sạc MacBook Pro 16 ổn định, cắm thêm điện thoại và tai nghe cùng lúc vẫn mát.",
+        isHidden: false,
+        createdAt: new Date("2026-02-10T09:00:00.000Z"),
+        user: { name: "Minh Tuấn" },
+      },
+      {
+        id: 2,
+        userId: "user-2",
+        productId: 1,
+        orderId: 1002,
+        rating: 4,
+        comment: "Chân cắm gập gọn tiện bỏ balo, hoàn thiện chắc tay.",
+        isHidden: false,
+        createdAt: new Date("2026-02-18T14:30:00.000Z"),
+        user: { name: "Hoàng Nam" },
+      },
+      {
+        id: 3,
+        userId: "user-3",
+        productId: 1,
+        orderId: 1003,
+        rating: 2,
+        comment: "Đánh giá bị ẩn để kiểm tra lọc isHidden.",
+        isHidden: true,
+        createdAt: new Date("2026-02-20T08:00:00.000Z"),
+        user: { name: "Ẩn danh" },
+      },
+    ],
   },
   {
     id: 2,
@@ -143,6 +185,20 @@ export const TECH_PRODUCTS: ProductWithDetails[] = [
         isActive: true,
         createdAt: SAMPLE_DATE,
         updatedAt: SAMPLE_DATE,
+      },
+    ],
+    reviews: [
+      {
+        id: 4,
+        userId: "user-4",
+        productId: 2,
+        orderId: 1004,
+        rating: 5,
+        comment:
+          "Mỏng 18mm bỏ ngăn laptop rất vừa, màn hình hiện đúng công suất sạc thực tế.",
+        isHidden: false,
+        createdAt: new Date("2026-02-22T11:15:00.000Z"),
+        user: { name: "Gia Huy" },
       },
     ],
   },
@@ -410,6 +466,13 @@ export function getPrimaryImage(product: ProductWithDetails): {
   };
 }
 
+export function getProductBySlug(
+  slug: string,
+  products: ProductWithDetails[] = TECH_PRODUCTS,
+): ProductWithDetails | undefined {
+  return products.find((product) => product.isActive && product.slug === slug);
+}
+
 export function getProductDisplay(product: ProductWithDetails) {
   const variant = getPrimaryVariant(product);
   const img = getPrimaryImage(product);
@@ -418,6 +481,7 @@ export function getProductDisplay(product: ProductWithDetails) {
     : "";
 
   return {
+    href: `/products/${product.slug}`,
     variantId: variant?.id,
     title: product.name,
     categoryLabel: product.category.name,
