@@ -58,7 +58,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   return (
     <Sidebar
-      collapsible="none"
+      collapsible="offcanvas"
       className="w-64 shrink-0 border-r border-slate-200/80 bg-white min-h-screen"
       {...props}
     >
