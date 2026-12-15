@@ -3,6 +3,8 @@ import Link from "next/link";
 import PageHeader from "@/components/admin/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { AdminProductForm } from "@/features/product/components/admin-product-form";
+import { getBrands } from "@/features/brand/brand-queries";
+import { getCategories } from "@/features/category/category-queries";
 
 export default function EditAdminProductPage({
   params,
@@ -22,6 +24,8 @@ async function EditProductContent({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const brands = await getBrands();
+  const categories = await getCategories();
 
   return (
     <>
@@ -35,7 +39,12 @@ async function EditProductContent({
         }
       />
 
-      <AdminProductForm mode="edit" productId={id} />
+      <AdminProductForm
+        mode="edit"
+        productId={id}
+        brands={brands}
+        categories={categories}
+      />
     </>
   );
 }

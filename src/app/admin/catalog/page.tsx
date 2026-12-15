@@ -4,16 +4,24 @@ import Link from "next/link";
 import CategoriesTable from "@/features/category/components/categories-table";
 import { getCategories } from "@/features/category/category-queries";
 import { CreateCategoryDialog } from "@/features/category/components/create-category-dialog";
+import { getBrands } from "@/features/brand/brand-queries";
+import BrandsTable from "@/features/brand/components/brands-table";
 
-export default function CatalogPage() {
+export default function CatalogPage(props: PageProps<"/admin/catalog">) {
   return (
     <Suspense>
-      <CatalogBody />
+      <CatalogBody searchParams={props.searchParams} />
     </Suspense>
   );
 }
 
-async function CatalogBody() {
+async function CatalogBody({
+  searchParams,
+}: {
+  searchParams: PageProps<"/admin/catalog">["searchParams"];
+}) {
+  const { tab } = await searchParams;
+
   return (
     <>
       <PageHeader title="Danh mục" action={<CreateCategoryDialog />} />
@@ -40,7 +48,7 @@ async function CatalogBody() {
 
         <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
           <Suspense>
-            <CatalogContent />
+            <CatalogContent tab={tab} />
           </Suspense>
         </div>
       </div>
@@ -48,7 +56,12 @@ async function CatalogBody() {
   );
 }
 
-async function CatalogContent() {
+async function CatalogContent({ tab }: { tab?: string | string[] }) {
+  if (tab === "brands") {
+    const brands = await getBrands();
+    return <BrandsTable brands={brands} />;
+  }
+
   const categories = await getCategories();
   return <CategoriesTable categories={categories} />;
 }

@@ -2,8 +2,13 @@ import Link from "next/link";
 import PageHeader from "@/components/admin/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { AdminProductForm } from "@/features/product/components/admin-product-form";
+import { getBrands } from "@/features/brand/brand-queries";
+import { getCategories } from "@/features/category/category-queries";
 
-export default function NewAdminProductPage() {
+export default async function NewAdminProductPage() {
+  const brands = await getBrands();
+  const categories = await getCategories();
+
   return (
     <>
       <PageHeader
@@ -16,7 +21,7 @@ export default function NewAdminProductPage() {
         }
       />
 
-      <AdminProductForm mode="create" />
+      <AdminProductForm mode="create" brands={brands} categories={categories} />
     </>
   );
 }

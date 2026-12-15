@@ -1,0 +1,42 @@
+import type { Brand } from "@/db/schema/catalog";
+
+export default function BrandsTable({ brands }: { brands: Brand[] }) {
+  return (
+    <table className="w-full text-left text-sm">
+      <thead className="border-b border-gray-200 bg-gray-50 text-xs uppercase text-gray-600">
+        <tr>
+          <th className="px-4 py-3 font-medium">Tên hãng</th>
+          <th className="px-4 py-3 font-medium">Slug</th>
+          <th className="px-4 py-3 text-right font-medium">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-gray-200">
+        {brands.length === 0 ? (
+          <tr>
+            <td colSpan={5} className="px-4 py-8 text-center text-gray-500">
+              Chưa có hãng nào.
+            </td>
+          </tr>
+        ) : (
+          brands.map((item) => (
+            <tr key={item.id} className="hover:bg-gray-50">
+              <td className="px-4 py-3 font-medium text-gray-900">
+                {item.name}
+              </td>
+              <td className="px-4 py-3 font-mono text-xs text-gray-600">
+                {item.slug}
+              </td>
+
+              <td className="px-4 py-3 text-right">
+                <div className="inline-flex items-center gap-3">
+                  <button>Sửa</button>
+                  <button>Xóa</button>
+                </div>
+              </td>
+            </tr>
+          ))
+        )}
+      </tbody>
+    </table>
+  );
+}

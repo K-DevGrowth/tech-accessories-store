@@ -6,15 +6,14 @@ import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  SAMPLE_BRANDS,
-  SAMPLE_CATEGORIES,
-  TECH_PRODUCTS,
-} from "../data/tech-products";
+import { TECH_PRODUCTS } from "../data/tech-products";
+import type { Brand, Category } from "@/db/schema";
 
 interface AdminProductFormProps {
   mode: "create" | "edit";
   productId?: string;
+  brands: Brand[];
+  categories: Category[];
 }
 
 interface VariantDraft {
@@ -34,7 +33,12 @@ interface ImageDraft {
   sortOrder: string;
 }
 
-export function AdminProductForm({ mode, productId }: AdminProductFormProps) {
+export function AdminProductForm({
+  mode,
+  productId,
+  brands,
+  categories,
+}: AdminProductFormProps) {
   const existingProduct =
     mode === "edit"
       ? TECH_PRODUCTS.find((p) => String(p.id) === productId)
@@ -181,7 +185,7 @@ export function AdminProductForm({ mode, productId }: AdminProductFormProps) {
                 <option value="" disabled>
                   Chọn danh mục
                 </option>
-                {SAMPLE_CATEGORIES.map((cat) => (
+                {categories.map((cat) => (
                   <option key={cat.id} value={String(cat.id)}>
                     {cat.name}
                   </option>
@@ -205,7 +209,7 @@ export function AdminProductForm({ mode, productId }: AdminProductFormProps) {
                 <option value="" disabled>
                   Chọn thương hiệu
                 </option>
-                {SAMPLE_BRANDS.map((brand) => (
+                {brands.map((brand) => (
                   <option key={brand.id} value={String(brand.id)}>
                     {brand.name}
                   </option>
