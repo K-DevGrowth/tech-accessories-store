@@ -20,7 +20,6 @@ import { Navbar } from "@/components/ui/navbar";
 import { CartDrawer } from "./cart-drawer";
 import { useCart } from "../hooks/use-cart";
 import {
-  TECH_PRODUCTS,
   formatVnd,
   getPrimaryImage,
   getPrimaryVariant,
@@ -43,7 +42,7 @@ function formatReviewDate(date: Date): string {
 
 export default function ProductDetailView({
   product,
-  catalog = TECH_PRODUCTS,
+  catalog = [],
 }: ProductDetailViewProps) {
   const defaultVariant = getPrimaryVariant(product);
   const [selectedVariantId, setSelectedVariantId] = useState<

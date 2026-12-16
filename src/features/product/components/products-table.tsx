@@ -5,11 +5,9 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Eye, EyeOff, Pencil, Search } from "lucide-react";
-import {
-  SAMPLE_CATEGORIES,
-  formatVnd,
-} from "@/features/product/data/tech-products";
+import { Pencil, Search } from "lucide-react";
+import { formatVnd } from "@/features/product/data/tech-products";
+import type { Category } from "@/db/schema";
 
 export interface AdminProductRow {
   id: number;
@@ -26,17 +24,20 @@ export interface AdminProductRow {
 
 interface ProductsTableProps {
   products: AdminProductRow[];
+  categories: Category[];
 }
 
-export default function ProductsTable({ products }: ProductsTableProps) {
-  const [rows, setRows] = useState<AdminProductRow[]>(products);
+export default function ProductsTable({
+  products,
+  categories,
+}: ProductsTableProps) {
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [visibilityFilter, setVisibilityFilter] = useState("all");
 
   const filteredRows = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return rows.filter((item) => {
+    return products.filter((item) => {
       const matchesSearch =
         !q ||
         item.name.toLowerCase().includes(q) ||
@@ -53,16 +54,7 @@ export default function ProductsTable({ products }: ProductsTableProps) {
 
       return matchesSearch && matchesCategory && matchesVisibility;
     });
-  }, [rows, search, categoryFilter, visibilityFilter]);
-
-  // TODO: gọi Server Action để lưu vào DB (xem bước tiếp theo)
-  const toggleActive = (id: number) => {
-    setRows((prev) =>
-      prev.map((row) =>
-        row.id === id ? { ...row, isActive: !row.isActive } : row,
-      ),
-    );
-  };
+  }, [products, search, categoryFilter, visibilityFilter]);
 
   return (
     <>
@@ -87,7 +79,7 @@ export default function ProductsTable({ products }: ProductsTableProps) {
             className="h-10 w-full rounded-lg border border-input bg-white px-3 text-sm text-slate-700 outline-none focus-visible:border-ring"
           >
             <option value="all">Tất cả danh mục</option>
-            {SAMPLE_CATEGORIES.map((cat) => (
+            {categories.map((cat) => (
               <option key={cat.id} value={cat.slug}>
                 {cat.name}
               </option>
@@ -171,20 +163,6 @@ export default function ProductsTable({ products }: ProductsTableProps) {
                           Sửa
                         </Button>
                       </Link>
-                      <Button
-                        type="button"
-                        size="xs"
-                        variant="outline"
-                        onClick={() => toggleActive(item.id)}
-                        className="cursor-pointer"
-                      >
-                        {item.isActive ? (
-                          <EyeOff className="size-3" />
-                        ) : (
-                          <Eye className="size-3" />
-                        )}
-                        {item.isActive ? "Ẩn" : "Hiện"}
-                      </Button>
                     </div>
                   </td>
                 </tr>
@@ -261,19 +239,6 @@ export default function ProductsTable({ products }: ProductsTableProps) {
                     Sửa
                   </Button>
                 </Link>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => toggleActive(item.id)}
-                  className="w-full"
-                >
-                  {item.isActive ? (
-                    <EyeOff className="size-4" />
-                  ) : (
-                    <Eye className="size-4" />
-                  )}
-                  {item.isActive ? "Ẩn" : "Hiện"}
-                </Button>
               </div>
             </article>
           ))

@@ -9,8 +9,6 @@ import { ProductCard } from "@/components/ui/product-card";
 import { CartDrawer } from "./cart-drawer";
 import { useCart } from "../hooks/use-cart";
 import {
-  SAMPLE_CATEGORIES,
-  TECH_PRODUCTS,
   getProductDisplay,
   type ProductWithDetails,
   type SortOption,
@@ -24,14 +22,13 @@ interface ProductListingProps {
 
 export default function ProductPage({
   categories = [],
-  products = TECH_PRODUCTS,
+  products = [],
 }: ProductListingProps) {
   const [selectedSlug, setSelectedSlug] = useState<string>("all");
   const [sortBy, setSortBy] = useState<SortOption>("featured");
   const cart = useCart(products);
 
-  const activeCategories =
-    categories.length > 0 ? categories : SAMPLE_CATEGORIES;
+  const activeCategories = categories;
 
   const filteredProducts = useMemo(() => {
     const activeCat = activeCategories.find((c) => c.slug === selectedSlug);

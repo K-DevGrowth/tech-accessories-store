@@ -10,7 +10,6 @@ import { ProductCard } from "@/components/ui/product-card";
 import { CartDrawer } from "./cart-drawer";
 import { useCart } from "../hooks/use-cart";
 import {
-  TECH_PRODUCTS,
   getProductDisplay,
   type ProductWithDetails,
 } from "../data/tech-products";
@@ -20,7 +19,7 @@ interface HomePageViewProps {
 }
 
 export default function HomePageView({
-  products = TECH_PRODUCTS,
+  products = [],
 }: HomePageViewProps) {
   const cart = useCart(products);
   const featuredProducts = products

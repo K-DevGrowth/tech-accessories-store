@@ -1,5 +1,6 @@
 import { db } from "@/db/db";
 import type { AdminProductRow } from "./components/products-table";
+import type { ProductWithDetails } from "./data/tech-products";
 
 export async function getAdminProducts(): Promise<AdminProductRow[]> {
   const products = await db.query.products.findMany({
@@ -18,4 +19,16 @@ export async function getAdminProducts(): Promise<AdminProductRow[]> {
     totalStock: p.variants.reduce((sum, v) => sum + v.stock, 0),
     isActive: p.isActive,
   }));
+}
+
+export async function getProductCatalog(): Promise<ProductWithDetails[]> {
+  return db.query.products.findMany({
+    where: { isActive: true },
+    with: {
+      category: true,
+      brand: true,
+      images: true,
+      variants: true,
+    },
+  });
 }

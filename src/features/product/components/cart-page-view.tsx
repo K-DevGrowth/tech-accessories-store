@@ -25,7 +25,6 @@ import { Container } from "@/components/ui/container";
 import { Navbar } from "@/components/ui/navbar";
 import { useCart } from "../hooks/use-cart";
 import {
-  TECH_PRODUCTS,
   formatVnd,
   getPrimaryImage,
   type ProductWithDetails,
@@ -36,7 +35,7 @@ interface CartPageViewProps {
 }
 
 export default function CartPageView({
-  catalog = TECH_PRODUCTS,
+  catalog = [],
 }: CartPageViewProps) {
   const cart = useCart(catalog);
 

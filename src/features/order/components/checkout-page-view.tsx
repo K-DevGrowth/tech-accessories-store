@@ -27,7 +27,6 @@ import { Navbar } from "@/components/ui/navbar";
 import { useCart } from "@/features/product/hooks/use-cart";
 import { useOrders } from "@/features/order/hooks/use-orders";
 import {
-  TECH_PRODUCTS,
   formatVnd,
   getPrimaryImage,
   type ProductWithDetails,
@@ -82,7 +81,7 @@ const PROVINCES = [
 ] as const;
 
 export default function CheckoutPageView({
-  catalog = TECH_PRODUCTS,
+  catalog = [],
 }: CheckoutPageViewProps) {
   const cart = useCart(catalog);
   const { addOrder } = useOrders();

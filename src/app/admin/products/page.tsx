@@ -5,6 +5,7 @@ import { Plus } from "lucide-react";
 import ProductsTable from "@/features/product/components/products-table";
 import { getAdminProducts } from "@/features/product/product-queries";
 import { Suspense } from "react";
+import { getCategories } from "@/features/category/category-queries";
 
 export default function ProductsPage() {
   return (
@@ -16,6 +17,7 @@ export default function ProductsPage() {
 
 export async function ProductsContent() {
   const products = await getAdminProducts();
+  const categories = await getCategories();
 
   return (
     <>
@@ -33,7 +35,7 @@ export async function ProductsContent() {
         }
       />
 
-      <ProductsTable products={products} />
+      <ProductsTable products={products} categories={categories} />
     </>
   );
 }

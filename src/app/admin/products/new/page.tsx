@@ -21,7 +21,7 @@ export default async function NewAdminProductPage() {
         }
       />
 
-      <AdminProductForm mode="create" brands={brands} categories={categories} />
+      <AdminProductForm brands={brands} categories={categories} />
     </>
   );
 }

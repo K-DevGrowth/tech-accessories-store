@@ -3,10 +3,7 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import type { ProductVariant } from "@/db/schema/catalog";
 import { MAX_QTY_PER_LINE } from "@/db/schema/rules";
-import {
-  TECH_PRODUCTS,
-  type ProductWithDetails,
-} from "../data/tech-products";
+import type { ProductWithDetails } from "../data/tech-products";
 import { useState } from "react";
 
 const CART_STORAGE_KEY = "techgear_cart_v1";
@@ -90,7 +87,7 @@ function getServerSnapshot(): StoredCartItem[] {
   return EMPTY_CART;
 }
 
-export function useCart(products: ProductWithDetails[] = TECH_PRODUCTS) {
+export function useCart(products: ProductWithDetails[] = []) {
   const storedItems = useSyncExternalStore(
     subscribeCart,
     readStoredCart,
