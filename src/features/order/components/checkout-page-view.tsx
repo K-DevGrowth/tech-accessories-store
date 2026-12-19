@@ -31,21 +31,17 @@ import {
   getPrimaryImage,
   type ProductWithDetails,
 } from "@/features/product/data/tech-products";
+import {
+  buildCheckoutItems,
+  collectCheckoutStockIssues,
+  type CheckoutStockIssue,
+} from "../order-helpers";
 
 interface CheckoutPageViewProps {
   catalog?: ProductWithDetails[];
 }
 
 type PaymentMethod = "cod" | "online";
-
-interface StockIssue {
-  variantId: number;
-  productName: string;
-  variantLabel: string;
-  requested: number;
-  available: number;
-  reason: "hidden" | "out_of_stock" | "insufficient_stock";
-}
 
 interface ConfirmedOrderSummary {
   code: string;
@@ -92,7 +88,7 @@ export default function CheckoutPageView({
   const [addressLine, setAddressLine] = useState("");
   const [note, setNote] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
-  const [stockIssues, setStockIssues] = useState<StockIssue[]>([]);
+  const [stockIssues, setStockIssues] = useState<CheckoutStockIssue[]>([]);
   const [confirmedOrder, setConfirmedOrder] =
     useState<ConfirmedOrderSummary | null>(null);
 
@@ -118,49 +114,11 @@ export default function CheckoutPageView({
 
   const total = rawSubtotal + shippingFee;
 
-  const collectStockIssues = (): StockIssue[] => {
-    const issues: StockIssue[] = [];
-    for (const item of cart.items) {
-      const variantLabel =
-        Object.values(item.variant.attributes).join(" · ") || item.variant.sku;
-
-      if (item.isHidden) {
-        issues.push({
-          variantId: item.variant.id,
-          productName: item.product.name,
-          variantLabel,
-          requested: item.quantity,
-          available: 0,
-          reason: "hidden",
-        });
-      } else if (item.variant.stock <= 0) {
-        issues.push({
-          variantId: item.variant.id,
-          productName: item.product.name,
-          variantLabel,
-          requested: item.quantity,
-          available: 0,
-          reason: "out_of_stock",
-        });
-      } else if (item.quantity > item.variant.stock) {
-        issues.push({
-          variantId: item.variant.id,
-          productName: item.product.name,
-          variantLabel,
-          requested: item.quantity,
-          available: item.variant.stock,
-          reason: "insufficient_stock",
-        });
-      }
-    }
-    return issues;
-  };
-
   const handleConfirm = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (cart.items.length === 0) return;
 
-    const issues = collectStockIssues();
+    const issues = collectCheckoutStockIssues(cart.items);
     if (issues.length > 0) {
       setStockIssues(issues);
       return;
@@ -169,20 +127,7 @@ export default function CheckoutPageView({
     setStockIssues([]);
     const now = new Date();
     const code = `DH-${String(now.getTime()).slice(-6)}`;
-    const items = cart.items.map((item) => {
-      const img = getPrimaryImage(item.product);
-      return {
-        variantId: item.variant.id,
-        productName: item.product.name,
-        variantLabel:
-          Object.values(item.variant.attributes).join(" · ") ||
-          item.variant.sku,
-        sku: item.variant.sku,
-        imageUrl: item.variant.imageUrl ?? img.url ?? null,
-        quantity: item.quantity,
-        unitPrice: item.variant.price,
-      };
-    });
+    const items = buildCheckoutItems(cart.items);
 
     addOrder({
       code,

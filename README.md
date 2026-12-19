@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TechGear
 
-## Getting Started
+Ứng dụng cửa hàng phụ kiện công nghệ được xây dựng bằng Next.js, React và PostgreSQL.
 
-First, run the development server:
+## Chạy dự án
+
+### 1. Cài đặt
+
+```bash
+npm install
+```
+
+### 2. Cấu hình môi trường
+
+Tạo file `.env.local` ở thư mục gốc và khai báo:
+
+```env
+DATABASE_URL=postgresql://user:password@host:5432/database
+```
+
+### 3. Khởi động
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Mở `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Cấu trúc đơn giản
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `src/app`: các trang và route của Next.js.
+- `src/features`: code theo từng chức năng như product, cart, order và auth.
+- `src/components/ui`: các component giao diện dùng lại.
+- `src/db`: kết nối PostgreSQL và schema Drizzle.
+- `src/lib`: các helper dùng chung.
 
-## Learn More
+Server Components lấy dữ liệu; Client Components xử lý tương tác như giỏ hàng và form. Dữ liệu giỏ hàng và đơn hàng mẫu được lưu trong `localStorage` của trình duyệt.
 
-To learn more about Next.js, take a look at the following resources:
+## Lệnh thường dùng
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run dev       # Chạy môi trường phát triển
+npm run lint      # Kiểm tra ESLint
+npm run build     # Build bản production
+npm run db:push   # Đồng bộ schema database
+npm run db:studio # Mở Drizzle Studio
+```

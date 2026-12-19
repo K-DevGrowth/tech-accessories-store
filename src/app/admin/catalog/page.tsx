@@ -9,7 +9,7 @@ import BrandsTable from "@/features/brand/components/brands-table";
 
 export default function CatalogPage(props: PageProps<"/admin/catalog">) {
   return (
-    <Suspense>
+    <Suspense fallback={null}>
       <CatalogBody searchParams={props.searchParams} />
     </Suspense>
   );

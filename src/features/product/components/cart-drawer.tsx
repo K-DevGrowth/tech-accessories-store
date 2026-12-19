@@ -12,7 +12,11 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { formatVnd, getPrimaryImage } from "../data/tech-products";
+import {
+  formatVnd,
+  getPrimaryImage,
+  getVariantLabel,
+} from "../data/tech-products";
 import type { CartEntry } from "../hooks/use-cart";
 
 interface CartDrawerProps {
@@ -75,9 +79,7 @@ export function CartDrawer({
                 }) => {
                   const img = getPrimaryImage(product);
                   const thumbUrl = variant.imageUrl ?? img.url;
-                  const attrSummary = Object.values(variant.attributes).join(
-                    " · ",
-                  );
+                  const attrSummary = getVariantLabel(variant);
                   const disabled = isHidden || isOutOfStock;
 
                   return (

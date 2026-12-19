@@ -7,7 +7,7 @@ export default function OrderDetailPage({
   params: Promise<{ code: string }>;
 }) {
   return (
-    <Suspense>
+    <Suspense fallback={null}>
       <OrderDetailContent params={params} />
     </Suspense>
   );

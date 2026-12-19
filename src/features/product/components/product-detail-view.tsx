@@ -23,6 +23,8 @@ import {
   formatVnd,
   getPrimaryImage,
   getPrimaryVariant,
+  getVariantLabel,
+  getVisibleReviewStats,
   type ProductWithDetails,
 } from "../data/tech-products";
 
@@ -77,16 +79,10 @@ export default function ProductDetailView({
     ? Object.entries(currentVariant.attributes)
     : [];
 
-  const visibleReviews = useMemo(
-    () => (product.reviews ?? []).filter((review) => !review.isHidden),
+  const { visibleReviews, averageRating } = useMemo(
+    () => getVisibleReviewStats(product.reviews),
     [product.reviews],
   );
-
-  const averageRating = useMemo(() => {
-    if (visibleReviews.length === 0) return null;
-    const sum = visibleReviews.reduce((acc, r) => acc + r.rating, 0);
-    return (sum / visibleReviews.length).toFixed(1);
-  }, [visibleReviews]);
 
   const handleSelectVariant = (variantId: number) => {
     setSelectedVariantId(variantId);
@@ -239,9 +235,7 @@ export default function ProductDetailView({
                   <div className="flex flex-wrap gap-2">
                     {activeVariants.map((variant) => {
                       const isSelected = variant.id === currentVariant?.id;
-                      const label =
-                        Object.values(variant.attributes).join(" · ") ||
-                        variant.sku;
+                      const label = getVariantLabel(variant);
                       return (
                         <button
                           key={variant.id}

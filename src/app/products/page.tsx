@@ -5,7 +5,7 @@ import { getProductCatalog } from "@/features/product/product-queries";
 
 export default function ProductsRoutePage() {
   return (
-    <Suspense>
+    <Suspense fallback={null}>
       <ProductsContent />
     </Suspense>
   );

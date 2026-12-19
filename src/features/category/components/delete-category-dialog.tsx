@@ -50,7 +50,12 @@ export function DeleteCategoryDialog({ id, name }: DeleteCategoryDialogProps) {
 
         <form action={formAction}>
           <DialogFooter>
-            <Button type="button" variant="outline" disabled={isPending}>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isPending}
+              onClick={() => setOpen(false)}
+            >
               Hủy
             </Button>
             <Button type="submit" variant="destructive" disabled={isPending}>

@@ -9,7 +9,7 @@ import { getCategories } from "@/features/category/category-queries";
 
 export default function ProductsPage() {
   return (
-    <Suspense>
+    <Suspense fallback={null}>
       <ProductsContent />
     </Suspense>
   );

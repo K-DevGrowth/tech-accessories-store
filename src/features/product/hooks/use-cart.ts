@@ -5,6 +5,7 @@ import type { ProductVariant } from "@/db/schema/catalog";
 import { MAX_QTY_PER_LINE } from "@/db/schema/rules";
 import type { ProductWithDetails } from "../data/tech-products";
 import { useState } from "react";
+import { createLocalStorageStore } from "@/lib/local-storage-store";
 
 const CART_STORAGE_KEY = "techgear_cart_v1";
 const CART_EVENT = "techgear:cart-updated";
@@ -28,25 +29,14 @@ export interface CartEntry {
 }
 
 const EMPTY_CART: StoredCartItem[] = [];
-let cachedRawCart: string | null = null;
-let cachedParsedCart: StoredCartItem[] = EMPTY_CART;
+const cartStore = createLocalStorageStore({
+  key: CART_STORAGE_KEY,
+  eventName: CART_EVENT,
+  emptyValue: EMPTY_CART,
+  parse: (value) => {
+    if (!Array.isArray(value)) return EMPTY_CART;
 
-function readStoredCart(): StoredCartItem[] {
-  if (typeof window === "undefined") return EMPTY_CART;
-  try {
-    const raw = window.localStorage.getItem(CART_STORAGE_KEY);
-    if (raw === cachedRawCart) return cachedParsedCart;
-    cachedRawCart = raw;
-    if (!raw) {
-      cachedParsedCart = EMPTY_CART;
-      return EMPTY_CART;
-    }
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) {
-      cachedParsedCart = EMPTY_CART;
-      return EMPTY_CART;
-    }
-    cachedParsedCart = parsed.filter(
+    return value.filter(
       (item): item is StoredCartItem =>
         typeof item === "object" &&
         item !== null &&
@@ -55,43 +45,17 @@ function readStoredCart(): StoredCartItem[] {
         typeof item.priceAtAdd === "number" &&
         item.quantity > 0,
     );
-    return cachedParsedCart;
-  } catch {
-    return EMPTY_CART;
-  }
-}
+  },
+});
 
-function writeStoredCart(items: StoredCartItem[]) {
-  if (typeof window === "undefined") return;
-  const serialized = JSON.stringify(items);
-  cachedRawCart = serialized;
-  cachedParsedCart = items;
-  window.localStorage.setItem(CART_STORAGE_KEY, serialized);
-  window.dispatchEvent(new Event(CART_EVENT));
-}
-
-function subscribeCart(callback: () => void) {
-  if (typeof window === "undefined") return () => {};
-  const handleStorage = (e: StorageEvent) => {
-    if (e.key === CART_STORAGE_KEY) callback();
-  };
-  window.addEventListener(CART_EVENT, callback);
-  window.addEventListener("storage", handleStorage);
-  return () => {
-    window.removeEventListener(CART_EVENT, callback);
-    window.removeEventListener("storage", handleStorage);
-  };
-}
-
-function getServerSnapshot(): StoredCartItem[] {
-  return EMPTY_CART;
-}
+const readStoredCart = cartStore.read;
+const writeStoredCart = cartStore.write;
 
 export function useCart(products: ProductWithDetails[] = []) {
   const storedItems = useSyncExternalStore(
-    subscribeCart,
+    cartStore.subscribe,
     readStoredCart,
-    getServerSnapshot,
+    cartStore.getServerSnapshot,
   );
   const [cartOpen, setCartOpen] = useState(false);
 

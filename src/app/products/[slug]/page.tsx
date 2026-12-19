@@ -10,7 +10,7 @@ export default function ProductDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   return (
-    <Suspense>
+    <Suspense fallback={null}>
       <ProductDetailContent params={params} />
     </Suspense>
   );

@@ -9,7 +9,7 @@ export default function EditAdminProductPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense>
+    <Suspense fallback={null}>
       <EditProductContent params={params} />
     </Suspense>
   );

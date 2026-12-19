@@ -2,7 +2,7 @@
 
 import { db } from "@/db/db";
 import { productImages, products, productVariants } from "@/db/schema";
-import { ActionResult } from "@/lib/action-result";
+import { getActionError, type ActionResult } from "@/lib/action-result";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import z from "zod";
@@ -45,6 +45,7 @@ const ImageSchema = z.object({
 });
 
 function normalizeName(s: string) {
+  // Remove Vietnamese accents so names can be searched consistently.
   return s
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "") // xóa dấu
@@ -103,10 +104,10 @@ export async function createProduct(
     console.error(e);
     return {
       success: false,
-      error:
-        e instanceof z.ZodError
-          ? z.prettifyError(e)
-          : "Không lưu được (kiểm tra slug/SKU có bị trùng không)",
+      error: getActionError(
+        e,
+        "Không lưu được (kiểm tra slug/SKU có bị trùng không)",
+      ),
     };
   }
 

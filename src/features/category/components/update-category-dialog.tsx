@@ -16,14 +16,14 @@ import { updateCategory } from "../category-actions";
 import type { ActionResult } from "@/lib/action-result";
 import type { Category } from "@/db/schema";
 
-type UpdateCatagoryProps = Pick<Category, "name" | "slug" | "sortOrder" | "id">;
+type UpdateCategoryProps = Pick<Category, "name" | "slug" | "sortOrder" | "id">;
 
 export function UpdateCategoryDialog({
   name,
   slug,
   sortOrder,
   id,
-}: UpdateCatagoryProps) {
+}: UpdateCategoryProps) {
   const [open, setOpen] = useState(false);
   const [state, formAction, isPending] = useActionState<
     ActionResult | null,

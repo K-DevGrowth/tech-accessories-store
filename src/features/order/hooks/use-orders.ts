@@ -3,6 +3,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 import { canTransition } from "@/db/schema/rules";
 import type { orders } from "@/db/schema/sales";
+import { createLocalStorageStore } from "@/lib/local-storage-store";
 
 export type OrderStatus = (typeof orders.$inferSelect)["status"];
 export type PaymentMethod = (typeof orders.$inferSelect)["paymentMethod"];
@@ -47,9 +48,6 @@ const ORDERS_STORAGE_KEY = "techgear_orders_v1";
 const ORDERS_EVENT = "techgear:orders-updated";
 const EMPTY_ORDERS: OrderRecord[] = [];
 
-let cachedRawOrders: string | null = null;
-let cachedParsedOrders: OrderRecord[] = EMPTY_ORDERS;
-
 function normalizeOrders(list: OrderRecord[]): OrderRecord[] {
   return list.map((order) => ({
     ...order,
@@ -66,56 +64,24 @@ function normalizeOrders(list: OrderRecord[]): OrderRecord[] {
   }));
 }
 
-function readStoredOrders(): OrderRecord[] {
-  if (typeof window === "undefined") return EMPTY_ORDERS;
-  try {
-    const raw = window.localStorage.getItem(ORDERS_STORAGE_KEY);
-    if (!raw) return EMPTY_ORDERS;
-    if (raw === cachedRawOrders) return cachedParsedOrders;
-    cachedRawOrders = raw;
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) {
-      cachedParsedOrders = EMPTY_ORDERS;
-      return EMPTY_ORDERS;
-    }
-    cachedParsedOrders = normalizeOrders(parsed as OrderRecord[]);
-    return cachedParsedOrders;
-  } catch {
-    return EMPTY_ORDERS;
-  }
-}
+const ordersStore = createLocalStorageStore({
+  key: ORDERS_STORAGE_KEY,
+  eventName: ORDERS_EVENT,
+  emptyValue: EMPTY_ORDERS,
+  parse: (value) =>
+    Array.isArray(value)
+      ? normalizeOrders(value as OrderRecord[])
+      : EMPTY_ORDERS,
+});
 
-function writeStoredOrders(nextOrders: OrderRecord[]) {
-  if (typeof window === "undefined") return;
-  const serialized = JSON.stringify(nextOrders);
-  cachedRawOrders = serialized;
-  cachedParsedOrders = nextOrders;
-  window.localStorage.setItem(ORDERS_STORAGE_KEY, serialized);
-  window.dispatchEvent(new Event(ORDERS_EVENT));
-}
-
-function subscribeOrders(callback: () => void) {
-  if (typeof window === "undefined") return () => {};
-  const handleStorage = (event: StorageEvent) => {
-    if (event.key === ORDERS_STORAGE_KEY) callback();
-  };
-  window.addEventListener(ORDERS_EVENT, callback);
-  window.addEventListener("storage", handleStorage);
-  return () => {
-    window.removeEventListener(ORDERS_EVENT, callback);
-    window.removeEventListener("storage", handleStorage);
-  };
-}
-
-function getServerSnapshot(): OrderRecord[] {
-  return EMPTY_ORDERS;
-}
+const readStoredOrders = ordersStore.read;
+const writeStoredOrders = ordersStore.write;
 
 export function useOrders() {
   const orderList = useSyncExternalStore(
-    subscribeOrders,
+    ordersStore.subscribe,
     readStoredOrders,
-    getServerSnapshot,
+    ordersStore.getServerSnapshot,
   );
 
   const addOrder = useCallback((order: OrderRecord) => {

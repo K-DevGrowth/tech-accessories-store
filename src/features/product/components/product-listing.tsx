@@ -9,6 +9,7 @@ import { ProductCard } from "@/components/ui/product-card";
 import { CartDrawer } from "./cart-drawer";
 import { useCart } from "../hooks/use-cart";
 import {
+  filterAndSortProducts,
   getProductDisplay,
   type ProductWithDetails,
   type SortOption,
@@ -28,27 +29,14 @@ export default function ProductPage({
   const [sortBy, setSortBy] = useState<SortOption>("featured");
   const cart = useCart(products);
 
-  const activeCategories = categories;
-
   const filteredProducts = useMemo(() => {
-    const activeCat = activeCategories.find((c) => c.slug === selectedSlug);
-    const list = products.filter((product) => {
-      if (!product.isActive) return false;
-      if (selectedSlug === "all") return true;
-      return (
-        product.category.slug === selectedSlug ||
-        (activeCat ? product.categoryId === activeCat.id : false)
-      );
-    });
-
-    if (sortBy === "price-asc") {
-      return [...list].sort((a, b) => a.minPrice - b.minPrice);
-    }
-    if (sortBy === "price-desc") {
-      return [...list].sort((a, b) => b.minPrice - a.minPrice);
-    }
-    return list;
-  }, [activeCategories, products, selectedSlug, sortBy]);
+    return filterAndSortProducts(
+      products,
+      selectedSlug,
+      sortBy,
+      categories,
+    );
+  }, [categories, products, selectedSlug, sortBy]);
 
   return (
     <div className="min-h-screen flex flex-col bg-surface-canvas text-text-main selection:bg-brand-primary selection:text-white font-sans antialiased">
@@ -100,7 +88,7 @@ export default function ProductPage({
                 Tất cả
               </button>
 
-              {activeCategories.map((cat) => {
+              {categories.map((cat) => {
                 const isActive = selectedSlug === cat.slug;
                 return (
                   <button
@@ -123,7 +111,16 @@ export default function ProductPage({
 
             <select
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as SortOption)}
+              onChange={(event) => {
+                const value = event.target.value;
+                if (
+                  value === "featured" ||
+                  value === "price-asc" ||
+                  value === "price-desc"
+                ) {
+                  setSortBy(value);
+                }
+              }}
               aria-label="Sắp xếp sản phẩm"
               className="h-8 self-start sm:self-auto rounded-lg border border-tech-border bg-white px-2.5 text-xs text-text-secondary outline-none focus:border-brand-primary cursor-pointer"
             >

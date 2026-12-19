@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { useParams } from "next/navigation";
 
 export default function AdminOrderDetailPage() {
-  const { code } = useParams<{ code: string }>();
+  const params = useParams<{ code: string }>();
+  const code = decodeURIComponent(params.code);
 
   return (
     <PageHeader

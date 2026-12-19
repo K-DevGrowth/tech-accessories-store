@@ -27,6 +27,7 @@ import { useCart } from "../hooks/use-cart";
 import {
   formatVnd,
   getPrimaryImage,
+  getVariantLabel,
   type ProductWithDetails,
 } from "../data/tech-products";
 
@@ -136,9 +137,7 @@ export default function CartPageView({
                   }) => {
                     const img = getPrimaryImage(product);
                     const thumbUrl = variant.imageUrl ?? img.url;
-                    const attrSummary = Object.values(variant.attributes).join(
-                      " · ",
-                    );
+                    const attrSummary = getVariantLabel(variant);
                     const unavailable = isHidden || isOutOfStock;
                     const effectiveQty = unavailable
                       ? 0
