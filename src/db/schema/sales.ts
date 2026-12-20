@@ -112,7 +112,7 @@ export const orders = pgTable(
     note: text(),
 
     paymentRef: text(), // mã giao dịch từ cổng thanh toán sandbox
-    paymentExpiresAt: timestamp({ withTimezone: true }), // BR-16: createdAt + 15 phút, chỉ với đơn online
+    paymentExpiresAt: timestamp({ withTimezone: true }), // Optional deadline for future payment-expiry handling.
 
     createdAt: createdAt(),
     updatedAt: updatedAt(),

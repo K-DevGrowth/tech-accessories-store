@@ -28,7 +28,7 @@ export function canTransition(
   if (to === "cancelled") {
     if (actor === "customer") return from === "pending"; // BR-14: khách chỉ hủy khi chờ xác nhận
     if (actor === "admin") return from === "pending" || from === "confirmed"; // BR-14
-    return from === "pending"; // cron tự hủy khi hết hạn thanh toán (BR-16)
+    return from === "pending"; // Reserved for system payment-expiry cancellation.
   }
   return actor === "admin" && NEXT[from] === to;
 }

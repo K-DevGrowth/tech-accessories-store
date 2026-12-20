@@ -234,7 +234,11 @@ export default function OrdersPageView({
                       <span>
                         {order.paymentMethod === "cod"
                           ? "COD"
-                          : "Thanh toán trực tuyến"}
+                          : "Chuyển khoản QR"}{" "}
+                        ·{" "}
+                        {order.paymentStatus === "paid"
+                          ? "Đã thanh toán"
+                          : "Chưa thanh toán"}
                       </span>
                     </div>
 

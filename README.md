@@ -44,6 +44,8 @@ Mở `http://localhost:3000`.
 
 Server Components lấy dữ liệu; Client Components xử lý tương tác như giỏ hàng và form. Sản phẩm, đơn hàng và giỏ hàng (kể cả khách chưa đăng nhập) được lưu trong PostgreSQL.
 
+Checkout hỗ trợ COD và chuyển khoản VietQR. Mã QR được tạo offline và điền sẵn tài khoản, số tiền, mã đơn; thanh toán chuyển khoản cần quản trị viên đối soát thủ công.
+
 ## Lệnh thường dùng
 
 ```bash

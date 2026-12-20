@@ -2,27 +2,70 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import {
+  ArrowRight,
+  CircleCheck,
+  PackageCheck,
+  Truck,
+  type LucideIcon,
+} from "lucide-react";
 import { ORDER_STATUS_LABEL, canTransition } from "@/db/schema/rules";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import PageHeader from "@/components/admin/shared/page-header";
 import { formatVnd } from "@/features/product/data/tech-products";
-import { markCodOrderPaid, updateAdminOrderStatus } from "../order-actions";
+import {
+  markCodOrderPaid,
+  markOnlineOrderPaid,
+  updateAdminOrderStatus,
+} from "../order-actions";
 import type { OrderRecord, OrderStatus } from "../order-types";
 import { ORDER_STATUS_BADGE, formatOrderDate } from "../order-helpers";
 
-const NEXT_STATUS: Partial<Record<OrderStatus, OrderStatus>> = {
-  pending: "confirmed",
-  confirmed: "shipping",
-  shipping: "delivered",
+const NEXT_ACTION: Partial<
+  Record<
+    OrderStatus,
+    {
+      status: OrderStatus;
+      label: string;
+      description: string;
+      icon: LucideIcon;
+    }
+  >
+> = {
+  pending: {
+    status: "confirmed",
+    label: "Xác nhận đơn hàng",
+    description: "Xác nhận thông tin để bắt đầu xử lý đơn.",
+    icon: CircleCheck,
+  },
+  confirmed: {
+    status: "shipping",
+    label: "Bắt đầu giao hàng",
+    description: "Đơn đã được bàn giao cho đơn vị vận chuyển.",
+    icon: Truck,
+  },
+  shipping: {
+    status: "delivered",
+    label: "Xác nhận đã giao",
+    description: "Chỉ xác nhận sau khi khách đã nhận được hàng.",
+    icon: PackageCheck,
+  },
 };
 
 export function AdminOrderDetail({ initialOrder }: { initialOrder: OrderRecord }) {
   const [order, setOrder] = useState(initialOrder);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const nextStatus = NEXT_STATUS[order.status];
-  const canCancel = canTransition(order.status, "cancelled", "admin");
+  const nextAction = NEXT_ACTION[order.status];
+  const canCancel =
+    order.paymentStatus !== "paid" &&
+    canTransition(order.status, "cancelled", "admin");
+  const canMarkPaid =
+    order.paymentStatus === "unpaid" &&
+    (order.paymentMethod === "online"
+      ? order.status !== "cancelled"
+      : order.status === "delivered");
 
   async function changeStatus(status: OrderStatus) {
     setPending(true);
@@ -36,6 +79,7 @@ export function AdminOrderDetail({ initialOrder }: { initialOrder: OrderRecord }
     setOrder((current) => ({
       ...current,
       status: result.data.status,
+      paymentStatus: result.data.paymentStatus,
       events: [...current.events, result.data.event],
     }));
   }
@@ -43,7 +87,10 @@ export function AdminOrderDetail({ initialOrder }: { initialOrder: OrderRecord }
   async function markPaid() {
     setPending(true);
     setError(null);
-    const result = await markCodOrderPaid(order.code);
+    const result =
+      order.paymentMethod === "online"
+        ? await markOnlineOrderPaid(order.code)
+        : await markCodOrderPaid(order.code);
     setPending(false);
     if (!result.success) {
       setError(result.error);
@@ -63,40 +110,88 @@ export function AdminOrderDetail({ initialOrder }: { initialOrder: OrderRecord }
           </Link>
         }
       />
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white p-4">
-        <div className="flex items-center gap-3">
-          <Badge variant={ORDER_STATUS_BADGE[order.status]}>
-            {ORDER_STATUS_LABEL[order.status]}
-          </Badge>
+      <section className="space-y-4 rounded-2xl border border-gray-200 bg-white p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="mb-1 text-xs font-medium uppercase tracking-wide text-gray-500">
+              Trạng thái đơn hàng
+            </p>
+            <Badge variant={ORDER_STATUS_BADGE[order.status]}>
+              {ORDER_STATUS_LABEL[order.status]}
+            </Badge>
+          </div>
           <span className="text-sm text-gray-600">
-            COD · {order.paymentStatus === "paid" ? "Đã thanh toán" : "Chưa thanh toán"}
+            {order.paymentMethod === "online" ? "Chuyển khoản QR" : "COD"} ·{" "}
+            {order.paymentStatus === "paid" ? "Đã thanh toán" : "Chưa thanh toán"}
           </span>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {nextStatus && (
-            <Button disabled={pending} onClick={() => void changeStatus(nextStatus)}>
-              Chuyển: {ORDER_STATUS_LABEL[nextStatus]}
-            </Button>
-          )}
-          {canCancel && (
+
+        {nextAction ? (
+          <div className="flex flex-col gap-4 rounded-xl bg-gray-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-brand-primary shadow-sm">
+                <nextAction.icon className="size-5" />
+              </span>
+              <div>
+                <h2 className="font-semibold text-gray-900">
+                  {nextAction.label}
+                </h2>
+                <p className="mt-1 text-sm text-gray-600">
+                  {nextAction.description}
+                </p>
+              </div>
+            </div>
             <Button
-              variant="destructive"
+              variant="primary"
               disabled={pending}
-              onClick={() => void changeStatus("cancelled")}
+              size="lg"
+              onClick={() => void changeStatus(nextAction.status)}
+              className="w-full sm:w-auto"
             >
-              Hủy đơn
+              {nextAction.label}
+              <ArrowRight className="size-4" />
             </Button>
-          )}
-          {order.status === "delivered" &&
-            order.paymentStatus === "unpaid" &&
-            order.paymentMethod === "cod" && (
-            <Button variant="outline" disabled={pending} onClick={() => void markPaid()}>
-              Đánh dấu đã thu tiền
-            </Button>
+          </div>
+        ) : (
+          <p className="rounded-xl bg-gray-50 px-4 py-3 text-sm text-gray-600">
+            {order.status === "delivered"
+              ? "Đơn hàng đã hoàn tất."
+              : "Đơn hàng đã bị hủy."}
+          </p>
+        )}
+
+        {(canMarkPaid || canCancel) && (
+          <div className="flex flex-wrap gap-2 border-t border-gray-100 pt-4">
+            {canMarkPaid && (
+              <Button
+                variant="outline"
+                disabled={pending}
+                onClick={() => void markPaid()}
+                className="border-emerald-200 text-emerald-800 hover:bg-emerald-50 hover:text-emerald-900"
+              >
+                {order.paymentMethod === "online"
+                  ? "Xác nhận đã nhận chuyển khoản"
+                  : "Đánh dấu đã thu tiền"}
+              </Button>
             )}
-        </div>
+            {canCancel && (
+              <Button
+                variant="outline"
+                disabled={pending}
+                onClick={() => void changeStatus("cancelled")}
+                className="border-rose-200 text-rose-700 hover:bg-rose-50 hover:text-rose-800"
+              >
+                Hủy đơn
+              </Button>
+            )}
+          </div>
+        )}
       </section>
-      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-red-600">
+          {error}
+        </p>
+      )}
 
       <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
         <section className="overflow-hidden rounded-xl border border-gray-200 bg-white">

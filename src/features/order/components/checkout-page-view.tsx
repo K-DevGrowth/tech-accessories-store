@@ -37,6 +37,7 @@ import {
 import { authClient } from "@/lib/auth/auth-client";
 import { VIETNAM_PROVINCES } from "@/lib/vietnam-provinces";
 import { createOrder } from "@/features/order/order-actions";
+import { OnlinePaymentQr } from "./online-payment-qr";
 import type { PaymentMethod } from "@/features/order/order-types";
 import {
   collectCheckoutStockIssues,
@@ -83,6 +84,7 @@ export default function CheckoutPageView({
   const [selectedAddressId, setSelectedAddressId] = useState("");
   const [addressNotice, setAddressNotice] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
   const [stockIssues, setStockIssues] = useState<CheckoutStockIssue[]>([]);
   const [confirmedOrder, setConfirmedOrder] =
     useState<ConfirmedOrderSummary | null>(null);
@@ -188,6 +190,7 @@ export default function CheckoutPageView({
 
     try {
       const result = await createOrder({
+        paymentMethod,
         recipientName,
         phone,
         province,
@@ -257,7 +260,9 @@ export default function CheckoutPageView({
                 </div>
                 <div>
                   <h1 className="text-xl font-bold text-brand-navy">
-                    Đặt hàng thành công
+                    {confirmedOrder.paymentMethod === "online"
+                      ? "Đã tạo đơn hàng"
+                      : "Đặt hàng thành công"}
                   </h1>
                   <p className="text-xs text-text-muted mt-0.5">
                     Mã đơn:{" "}
@@ -286,7 +291,7 @@ export default function CheckoutPageView({
                   <dd className="font-medium text-brand-navy text-right">
                     {confirmedOrder.paymentMethod === "cod"
                       ? "Thanh toán khi nhận hàng (COD)"
-                      : "Thanh toán trực tuyến"}
+                      : "Chuyển khoản QR (chờ đối soát)"}
                   </dd>
                 </div>
                 {confirmedOrder.note && (
@@ -337,6 +342,13 @@ export default function CheckoutPageView({
                   </div>
                 </div>
               </dl>
+
+              {confirmedOrder.paymentMethod === "online" && (
+                <OnlinePaymentQr
+                  orderCode={confirmedOrder.code}
+                  amount={confirmedOrder.total}
+                />
+              )}
 
               <div className="flex flex-wrap gap-3">
                 <Link href="/orders" className="flex-1">
@@ -635,13 +647,44 @@ export default function CheckoutPageView({
                       Phương thức thanh toán
                     </h2>
 
-                    <div className="rounded-xl border border-brand-indigo-border bg-brand-indigo-light/50 p-4">
-                      <p className="text-sm font-semibold text-brand-navy">
-                        Thanh toán khi nhận hàng (COD)
-                      </p>
-                      <p className="mt-1 text-xs text-text-muted">
-                        Thanh toán trực tiếp khi nhận hàng.
-                      </p>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <label className="flex cursor-pointer gap-3 rounded-xl border border-tech-border p-4 has-[:checked]:border-brand-primary has-[:checked]:bg-brand-indigo-light/50">
+                        <input
+                          type="radio"
+                          name="paymentMethod"
+                          value="cod"
+                          checked={paymentMethod === "cod"}
+                          onChange={() => setPaymentMethod("cod")}
+                          className="mt-1 accent-brand-primary"
+                        />
+                        <span>
+                          <span className="block text-sm font-semibold text-brand-navy">
+                            Thanh toán khi nhận hàng
+                          </span>
+                          <span className="mt-1 block text-xs text-text-muted">
+                            Trả tiền trực tiếp cho đơn vị giao hàng.
+                          </span>
+                        </span>
+                      </label>
+                      <label className="flex cursor-pointer gap-3 rounded-xl border border-tech-border p-4 has-[:checked]:border-brand-primary has-[:checked]:bg-brand-indigo-light/50">
+                        <input
+                          type="radio"
+                          name="paymentMethod"
+                          value="online"
+                          checked={paymentMethod === "online"}
+                          onChange={() => setPaymentMethod("online")}
+                          className="mt-1 accent-brand-primary"
+                        />
+                        <span>
+                          <span className="block text-sm font-semibold text-brand-navy">
+                            Chuyển khoản bằng QR
+                          </span>
+                          <span className="mt-1 block text-xs text-text-muted">
+                            Quét mã VietQR sau khi tạo đơn; đơn được xác nhận
+                            sau khi cửa hàng đối soát.
+                          </span>
+                        </span>
+                      </label>
                     </div>
                   </section>
                 </div>

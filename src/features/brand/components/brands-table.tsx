@@ -1,5 +1,6 @@
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import type { Brand } from "@/db/schema/catalog";
-import { BrandFormDialog } from "./brand-form-dialog";
 import { DeleteBrandDialog } from "./delete-brand-dialog";
 
 export default function BrandsTable({ brands }: { brands: Brand[] }) {
@@ -31,7 +32,11 @@ export default function BrandsTable({ brands }: { brands: Brand[] }) {
 
               <td className="px-4 py-3 text-right">
                 <div className="inline-flex items-center gap-3">
-                  <BrandFormDialog brand={item} />
+                  <Link href={`/admin/brands/${item.id}`}>
+                    <Button type="button" variant="outline" size="sm">
+                      Sửa
+                    </Button>
+                  </Link>
                   <DeleteBrandDialog id={item.id} name={item.name} />
                 </div>
               </td>

@@ -1,7 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { and, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, ne, sql } from "drizzle-orm";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import z from "zod";
@@ -22,9 +22,11 @@ import type {
   OrderRecord,
   OrderStatus,
   OrderStatusEventRecord,
+  PaymentStatus,
 } from "./order-types";
 
 const CheckoutInputSchema = z.object({
+  paymentMethod: z.enum(["cod", "online"]),
   recipientName: z.string().trim().min(1).max(100),
   phone: z.string().regex(/^\d{10}$/, "Số điện thoại phải gồm đúng 10 chữ số."),
   province: z.enum(VIETNAM_PROVINCES),
@@ -39,6 +41,12 @@ const AdminStatusSchema = z.enum([
   "delivered",
   "cancelled",
 ]);
+
+type OrderTransitionData = {
+  status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  event: OrderStatusEventRecord;
+};
 
 class OrderActionError extends Error {}
 
@@ -196,7 +204,7 @@ export async function createOrder(
           code,
           userId: session.user.id,
           status: "pending",
-          paymentMethod: "cod",
+          paymentMethod: data.paymentMethod,
           paymentStatus: "unpaid",
           subtotal,
           shippingFee,
@@ -272,9 +280,7 @@ async function transitionOrder(
   actorId: string,
   ownerId?: string,
   note?: string,
-): Promise<
-  ActionResult<{ status: OrderStatus; event: OrderStatusEventRecord }>
-> {
+): Promise<ActionResult<OrderTransitionData>> {
   const [current] = await db
     .select()
     .from(orders)
@@ -294,13 +300,35 @@ async function transitionOrder(
       error: "Không thể chuyển đơn hàng sang trạng thái này.",
     };
   }
+  if (toStatus === "cancelled" && current.paymentStatus === "paid") {
+    return {
+      success: false,
+      error: "Đơn hàng đã thanh toán; cần hoàn tiền trước khi hủy.",
+    };
+  }
 
   const result = await db.transaction(async (tx) => {
+    const shouldMarkCodPaid =
+      actor === "admin" &&
+      toStatus === "delivered" &&
+      current.paymentMethod === "cod" &&
+      current.paymentStatus === "unpaid";
+    const updateValues = shouldMarkCodPaid
+      ? { status: toStatus, paymentStatus: "paid" as const }
+      : { status: toStatus };
+    const updateConditions = [
+      eq(orders.id, current.id),
+      eq(orders.status, current.status),
+      ...(toStatus === "cancelled" ? [ne(orders.paymentStatus, "paid")] : []),
+    ];
     const [updated] = await tx
       .update(orders)
-      .set({ status: toStatus })
-      .where(and(eq(orders.id, current.id), eq(orders.status, current.status)))
-      .returning({ id: orders.id });
+      .set(updateValues)
+      .where(and(...updateConditions))
+      .returning({
+        id: orders.id,
+        paymentStatus: orders.paymentStatus,
+      });
 
     if (!updated) {
       return {
@@ -341,6 +369,7 @@ async function transitionOrder(
       success: true as const,
       data: {
         status: toStatus,
+        paymentStatus: updated.paymentStatus,
         event: {
           fromStatus: event.fromStatus,
           toStatus: event.toStatus,
@@ -357,9 +386,7 @@ async function transitionOrder(
 
 export async function cancelCustomerOrder(
   input: unknown,
-): Promise<
-  ActionResult<{ status: OrderStatus; event: OrderStatusEventRecord }>
-> {
+): Promise<ActionResult<OrderTransitionData>> {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) {
     return { success: false, error: "Vui lòng đăng nhập lại." };
@@ -387,9 +414,7 @@ export async function updateAdminOrderStatus(
   codeInput: unknown,
   statusInput: unknown,
   noteInput?: unknown,
-): Promise<
-  ActionResult<{ status: OrderStatus; event: OrderStatusEventRecord }>
-> {
+): Promise<ActionResult<OrderTransitionData>> {
   const adminId = await getCurrentAdminId();
   if (!adminId) {
     return { success: false, error: "Bạn không có quyền thực hiện thao tác này." };
@@ -452,6 +477,46 @@ export async function markCodOrderPaid(
     return {
       success: false,
       error: getOrderActionError(error, "Không thể cập nhật trạng thái thanh toán."),
+    };
+  }
+}
+
+export async function markOnlineOrderPaid(
+  codeInput: unknown,
+): Promise<ActionResult> {
+  const adminId = await getCurrentAdminId();
+  if (!adminId) {
+    return { success: false, error: "Bạn không có quyền thực hiện thao tác này." };
+  }
+
+  try {
+    const code = OrderCodeSchema.parse(codeInput);
+    const [updatedOrder] = await db
+      .update(orders)
+      .set({ paymentStatus: "paid" })
+      .where(
+        and(
+          eq(orders.code, code),
+          eq(orders.paymentMethod, "online"),
+          eq(orders.paymentStatus, "unpaid"),
+          ne(orders.status, "cancelled"),
+        ),
+      )
+      .returning({ id: orders.id });
+
+    if (!updatedOrder) {
+      return {
+        success: false,
+        error: "Không tìm thấy đơn chuyển khoản chưa thanh toán hoặc đơn đã bị hủy.",
+      };
+    }
+
+    revalidateOrderViews();
+    return { success: true };
+  } catch (error) {
+    return {
+      success: false,
+      error: getOrderActionError(error, "Không thể xác nhận thanh toán."),
     };
   }
 }
