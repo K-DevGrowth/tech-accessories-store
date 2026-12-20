@@ -1,10 +1,7 @@
 import type { BadgeVariant } from "@/components/ui/badge";
 import type { OrderStatus, OrderStatusEventRecord } from "./order-types";
 import type { CartEntry } from "@/features/cart/hooks/use-cart";
-import {
-  getPrimaryImage,
-  getVariantLabel,
-} from "@/features/product/product-helpers";
+import { getVariantLabel } from "@/features/product/product-helpers";
 
 export const ORDER_STATUS_BADGE: Record<OrderStatus, BadgeVariant> = {
   pending: "default",

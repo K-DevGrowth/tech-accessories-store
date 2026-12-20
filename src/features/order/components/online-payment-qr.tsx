@@ -32,21 +32,15 @@ export function OnlinePaymentQr({
   const stateKey = `${orderCode}:${amount}`;
   const transferMemo = orderCode.replace(/[^A-Za-z0-9]/g, "");
   const currentQrState = qrState?.key === stateKey ? qrState : null;
+  const qrError = isAccountConfigured
+    ? currentQrState?.error
+    : "Thông tin nhận tiền chưa được cấu hình.";
   const imageSize = compact ? 216 : 256;
 
   useEffect(() => {
-    let active = true;
+    if (!isAccountConfigured) return;
 
-    if (!isAccountConfigured) {
-      setQrState({
-        key: stateKey,
-        dataUrl: null,
-        error: "Thông tin nhận tiền chưa được cấu hình.",
-      });
-      return () => {
-        active = false;
-      };
-    }
+    let active = true;
 
     void new VietQR()
       .genQRCodeBase64({
@@ -116,12 +110,12 @@ export function OnlinePaymentQr({
           />
         ) : (
           <div
-            role={currentQrState?.error ? "alert" : "status"}
+            role={qrError ? "alert" : "status"}
             className={`flex ${
               compact ? "size-54" : "size-64"
             } items-center justify-center rounded-lg border border-dashed border-tech-border bg-surface-card px-6 text-center text-sm text-text-muted`}
           >
-            {currentQrState?.error ?? "Đang tạo mã QR..."}
+            {qrError ?? "Đang tạo mã QR..."}
           </div>
         )}
       </div>

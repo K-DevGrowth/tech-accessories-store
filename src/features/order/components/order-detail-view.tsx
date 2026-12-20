@@ -24,7 +24,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { StorefrontShell } from "@/components/ui/storefront-shell";
-import { CartDrawer } from "@/features/cart/components/cart-drawer";
 import { useCart } from "@/features/cart/hooks/use-cart";
 import { formatVnd } from "@/features/product/product-helpers";
 import { OnlinePaymentQr } from "./online-payment-qr";
@@ -73,18 +72,7 @@ export default function OrderDetailView({
     <StorefrontShell
       activePage="orders"
       cartCount={cart.totalCount}
-      onOpenCart={() => cart.setCartOpen(true)}
     >
-      <CartDrawer
-        open={cart.cartOpen}
-        onOpenChange={cart.setCartOpen}
-        items={cart.items}
-        totalCount={cart.totalCount}
-        subtotal={cart.subtotal}
-        onUpdateQuantity={cart.updateQuantity}
-        onRemoveItem={cart.removeVariant}
-      />
-
       <main className="flex-1 py-5 sm:py-7">
         <Container>
           <Breadcrumb className="mb-4">
