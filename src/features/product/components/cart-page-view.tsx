@@ -76,8 +76,9 @@ export default function CartPageView({
               <button
                 type="button"
                 onClick={() => {
-                  cart.clearCart();
-                  notify("Đã xóa tất cả sản phẩm khỏi giỏ hàng.");
+                  void cart.clearCart().then((cleared) => {
+                    if (cleared) notify("Đã xóa tất cả sản phẩm khỏi giỏ hàng.");
+                  });
                 }}
                 className="text-xs font-medium text-text-muted hover:text-tech-red transition-colors cursor-pointer"
               >
@@ -313,8 +314,11 @@ export default function CartPageView({
                             <button
                               type="button"
                               onClick={() => {
-                                cart.removeVariant(variant.id);
-                                notify(`Đã xóa ${product.name} khỏi giỏ hàng.`);
+                                void cart.removeVariant(variant.id).then((removed) => {
+                                  if (removed) {
+                                    notify(`Đã xóa ${product.name} khỏi giỏ hàng.`);
+                                  }
+                                });
                               }}
                               aria-label={`Xóa ${product.name} khỏi giỏ hàng`}
                               className="inline-flex items-center gap-1.5 text-xs font-medium text-text-muted hover:text-tech-red transition-colors cursor-pointer"

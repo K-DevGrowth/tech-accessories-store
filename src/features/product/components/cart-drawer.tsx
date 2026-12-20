@@ -26,8 +26,8 @@ interface CartDrawerProps {
   items: CartEntry[];
   totalCount: number;
   subtotal: number;
-  onUpdateQuantity: (variantId: number, delta: number) => void;
-  onRemoveItem: (variantId: number) => void;
+  onUpdateQuantity: (variantId: number, delta: number) => Promise<boolean>;
+  onRemoveItem: (variantId: number) => Promise<boolean>;
 }
 
 export function CartDrawer({
@@ -162,8 +162,11 @@ export function CartDrawer({
                           <button
                             type="button"
                             onClick={() => {
-                              onRemoveItem(variant.id);
-                              notify(`Đã xóa ${product.name} khỏi giỏ hàng.`);
+                              void onRemoveItem(variant.id).then((removed) => {
+                                if (removed) {
+                                  notify(`Đã xóa ${product.name} khỏi giỏ hàng.`);
+                                }
+                              });
                             }}
                             aria-label={`Xóa ${product.name}`}
                             className="p-1.5 text-text-subtle hover:text-tech-red transition-colors cursor-pointer"

@@ -31,8 +31,7 @@ export const paymentStatus = pgEnum("payment_status", [
   "refunded",
 ]);
 
-// Giỏ hàng của người dùng đã đăng nhập. Mỗi user đúng 1 giỏ nên không cần bảng `carts`.
-// Giỏ của Guest nằm ở localStorage (Q-02), được gộp vào đây khi đăng nhập (BR-07).
+// Giỏ của user đăng nhập.
 export const cartItems = pgTable(
   "cart_items",
   {
@@ -52,6 +51,37 @@ export const cartItems = pgTable(
   (t) => [
     primaryKey({ columns: [t.userId, t.variantId] }), // đồng thời là index cho "lấy giỏ của user"
     check("cart_items_quantity_check", sql`${t.quantity} between 1 and 10`), // BR-05
+  ],
+);
+
+export const guestCarts = pgTable(
+  "guest_carts",
+  {
+    id: text().primaryKey(),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("guest_carts_expires_idx").on(t.expiresAt)],
+);
+
+export const guestCartItems = pgTable(
+  "guest_cart_items",
+  {
+    cartId: text()
+      .notNull()
+      .references(() => guestCarts.id, { onDelete: "cascade" }),
+    variantId: integer()
+      .notNull()
+      .references(() => productVariants.id, { onDelete: "cascade" }),
+    quantity: integer().notNull(),
+    priceAtAdd: integer().notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.cartId, t.variantId] }),
+    check("guest_cart_items_quantity_check", sql`${t.quantity} between 1 and 10`),
+    check("guest_cart_items_price_check", sql`${t.priceAtAdd} >= 0`),
   ],
 );
 

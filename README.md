@@ -42,7 +42,7 @@ Mở `http://localhost:3000`.
 - `src/db`: kết nối PostgreSQL và schema Drizzle.
 - `src/lib`: các helper dùng chung.
 
-Server Components lấy dữ liệu; Client Components xử lý tương tác như giỏ hàng và form. Đơn hàng được lưu trong PostgreSQL; giỏ hàng của khách chưa đăng nhập được lưu tạm trong `localStorage` của trình duyệt.
+Server Components lấy dữ liệu; Client Components xử lý tương tác như giỏ hàng và form. Sản phẩm, đơn hàng và giỏ hàng (kể cả khách chưa đăng nhập) được lưu trong PostgreSQL.
 
 ## Lệnh thường dùng
 

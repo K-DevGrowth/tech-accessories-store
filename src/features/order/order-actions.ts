@@ -7,11 +7,12 @@ import { revalidatePath } from "next/cache";
 import z from "zod";
 import { db } from "@/db/db";
 import {
+  cartItems,
   orderItems,
   orderStatusEvents,
   orders,
 } from "@/db/schema/sales";
-import { canTransition, calcShippingFee, MAX_QTY_PER_LINE } from "@/db/schema/rules";
+import { canTransition, calcShippingFee } from "@/db/schema/rules";
 import { productImages, productVariants, products } from "@/db/schema/catalog";
 import { auth } from "@/lib/auth/auth";
 import { getCurrentAdminId } from "@/lib/auth/admin-access";
@@ -24,15 +25,6 @@ import type {
 } from "./order-types";
 
 const CheckoutInputSchema = z.object({
-  items: z
-    .array(
-      z.object({
-        variantId: z.number().int().positive(),
-        quantity: z.number().int().min(1).max(MAX_QTY_PER_LINE),
-      }),
-    )
-    .min(1)
-    .max(100),
   recipientName: z.string().trim().min(1).max(100),
   phone: z.string().regex(/^\d{10}$/, "Số điện thoại phải gồm đúng 10 chữ số."),
   province: z.enum(VIETNAM_PROVINCES),
@@ -74,12 +66,23 @@ export async function createOrder(
 
   try {
     const data = CheckoutInputSchema.parse(input);
-    const variantIds = data.items.map((item) => item.variantId);
-    if (new Set(variantIds).size !== variantIds.length) {
-      throw new OrderActionError("Giỏ hàng có biến thể bị lặp.");
-    }
 
     const order = await db.transaction(async (tx) => {
+      await tx.execute(
+        sql`select ${cartItems.variantId} from ${cartItems} where ${cartItems.userId} = ${session.user.id} for update`,
+      );
+      const cartRows = await tx
+        .select({
+          variantId: cartItems.variantId,
+          quantity: cartItems.quantity,
+        })
+        .from(cartItems)
+        .where(eq(cartItems.userId, session.user.id));
+      if (cartRows.length === 0) {
+        throw new OrderActionError("Giỏ hàng đang trống.");
+      }
+
+      const variantIds = cartRows.map((item) => item.variantId);
       const variantRows = await tx
         .select({
           id: productVariants.id,
@@ -119,7 +122,7 @@ export async function createOrder(
       }
 
       const variantsById = new Map(variantRows.map((item) => [item.id, item]));
-      const snapshotItems = data.items.map((requested) => {
+      const snapshotItems = cartRows.map((requested) => {
         const variant = variantsById.get(requested.variantId);
         if (!variant || !variant.productActive || !variant.variantActive) {
           throw new OrderActionError(
@@ -234,6 +237,7 @@ export async function createOrder(
         actorId: session.user.id,
         note: "Đơn hàng được tạo.",
       });
+      await tx.delete(cartItems).where(eq(cartItems.userId, session.user.id));
 
       return {
         ...createdOrder,

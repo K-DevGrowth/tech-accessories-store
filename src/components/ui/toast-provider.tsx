@@ -9,14 +9,16 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { CheckCircle2, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, X } from "lucide-react";
 
 interface ToastMessage {
   id: number;
   message: string;
+  type: "success" | "error";
 }
 
-const ToastContext = createContext<((message: string) => void) | null>(null);
+type Notify = (message: string, type?: ToastMessage["type"]) => void;
+const ToastContext = createContext<Notify | null>(null);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -31,9 +33,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const notify = useCallback(
-    (message: string) => {
+    (message: string, type: ToastMessage["type"] = "success") => {
       const id = ++nextId.current;
-      setToasts((current) => [...current, { id, message }]);
+      setToasts((current) => [...current, { id, message, type }]);
       timers.current.set(
         id,
         setTimeout(() => dismiss(id), 3500),
@@ -62,9 +64,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={toast.id}
             role="status"
-            className="pointer-events-auto flex items-center gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3 text-sm text-slate-800 shadow-lg"
+            className={`pointer-events-auto flex items-center gap-3 rounded-xl border bg-white px-4 py-3 text-sm text-slate-800 shadow-lg ${
+              toast.type === "success" ? "border-emerald-200" : "border-rose-200"
+            }`}
           >
-            <CheckCircle2 className="size-5 shrink-0 text-emerald-600" />
+            {toast.type === "success" ? (
+              <CheckCircle2 className="size-5 shrink-0 text-emerald-600" />
+            ) : (
+              <AlertCircle className="size-5 shrink-0 text-rose-600" />
+            )}
             <span className="min-w-0 flex-1">{toast.message}</span>
             <button
               type="button"

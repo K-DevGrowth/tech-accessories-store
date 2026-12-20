@@ -318,17 +318,16 @@ export default function ProductDetailView({
                     size="lg"
                     disabled={!inStock || !currentVariant || reachedCartLimit}
                     onClick={() => {
-                      if (
-                        currentVariant &&
-                        cart.addVariantToCart(
-                          currentVariant.id,
-                          clampedQuantity,
-                        )
-                      ) {
-                        notify(
-                          `Đã thêm ${clampedQuantity} × ${product.name} vào giỏ hàng.`,
-                        );
-                      }
+                      if (!currentVariant) return;
+                      void cart
+                        .addVariantToCart(currentVariant.id, clampedQuantity)
+                        .then((added) => {
+                          if (added) {
+                            notify(
+                              `Đã thêm ${clampedQuantity} × ${product.name} vào giỏ hàng.`,
+                            );
+                          }
+                        });
                     }}
                     className="flex-1 h-10 rounded-lg font-semibold cursor-pointer"
                   >

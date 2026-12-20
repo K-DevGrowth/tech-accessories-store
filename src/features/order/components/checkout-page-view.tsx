@@ -161,12 +161,8 @@ export default function CheckoutPageView({
   };
 
   const rawSubtotal = useMemo(
-    () =>
-      cart.items.reduce(
-        (sum, item) => sum + item.variant.price * item.quantity,
-        0,
-      ),
-    [cart.items],
+    () => cart.subtotal,
+    [cart.subtotal],
   );
 
   const shippingFee = useMemo(
@@ -192,10 +188,6 @@ export default function CheckoutPageView({
 
     try {
       const result = await createOrder({
-        items: cart.items.map(({ variant, quantity }) => ({
-          variantId: variant.id,
-          quantity,
-        })),
         recipientName,
         phone,
         province,
@@ -222,7 +214,7 @@ export default function CheckoutPageView({
         shippingFee: order.shippingFee,
         total: order.total,
       });
-      cart.clearCart();
+      await cart.clearCart();
     } catch (error) {
       console.error(error);
       setOrderError("Không thể kết nối để đặt hàng. Vui lòng thử lại.");

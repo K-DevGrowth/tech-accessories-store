@@ -221,9 +221,9 @@ export default function HomePageView({
                     onAddToCart={
                       variantId
                         ? () => {
-                            if (cart.addVariantToCart(variantId)) {
-                              notify(`Đã thêm ${product.name} vào giỏ hàng.`);
-                            }
+                            void cart.addVariantToCart(variantId).then((added) => {
+                              if (added) notify(`Đã thêm ${product.name} vào giỏ hàng.`);
+                            });
                           }
                         : undefined
                     }
@@ -255,9 +255,9 @@ export default function HomePageView({
                       onAddToCart={
                         variantId
                           ? () => {
-                              if (cart.addVariantToCart(variantId)) {
-                                notify(`Đã thêm ${product.name} vào giỏ hàng.`);
-                              }
+                              void cart.addVariantToCart(variantId).then((added) => {
+                                if (added) notify(`Đã thêm ${product.name} vào giỏ hàng.`);
+                              });
                             }
                           : undefined
                       }
