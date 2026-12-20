@@ -4,7 +4,7 @@ import { user } from "@/db/schema/auth-schema";
 import { reviews } from "@/db/schema/engagement";
 import { orderItems, orders } from "@/db/schema/sales";
 import type { AdminProductRow } from "./components/products-table";
-import type { ProductWithDetails } from "./data/tech-products";
+import type { ProductWithDetails } from "./product-helpers";
 
 export async function getAdminProducts(): Promise<AdminProductRow[]> {
   const products = await db.query.products.findMany({
@@ -99,6 +99,8 @@ export async function getReviewableOrdersForProduct(
         ),
       ),
     );
-  const reviewedOrderIds = new Set(existingReviews.map((review) => review.orderId));
+  const reviewedOrderIds = new Set(
+    existingReviews.map((review) => review.orderId),
+  );
   return completedOrders.filter((order) => !reviewedOrderIds.has(order.id));
 }

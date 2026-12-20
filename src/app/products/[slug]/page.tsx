@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import ProductDetailView from "@/features/product/components/product-detail-view";
-import { getProductBySlug } from "@/features/product/data/tech-products";
+import { getProductBySlug } from "@/features/product/product-helpers";
 import { getProductCatalog } from "@/features/product/product-queries";
 import {
   getProductReviews,

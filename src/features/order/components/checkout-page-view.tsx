@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -33,7 +33,7 @@ import {
   formatVnd,
   getPrimaryImage,
   type ProductWithDetails,
-} from "@/features/product/data/tech-products";
+} from "@/features/product/product-helpers";
 import { authClient } from "@/lib/auth/auth-client";
 import { VIETNAM_PROVINCES } from "@/lib/vietnam-provinces";
 import { createOrder } from "@/features/order/order-actions";
@@ -161,12 +161,8 @@ export default function CheckoutPageView({
     setAddressLine(address.addressLine);
   };
 
-  const rawSubtotal = useMemo(() => cart.subtotal, [cart.subtotal]);
-
-  const shippingFee = useMemo(
-    () => (rawSubtotal > 0 ? calcShippingFee(rawSubtotal) : 0),
-    [rawSubtotal],
-  );
+  const rawSubtotal = cart.subtotal;
+  const shippingFee = rawSubtotal > 0 ? calcShippingFee(rawSubtotal) : 0;
 
   const total = rawSubtotal + shippingFee;
 

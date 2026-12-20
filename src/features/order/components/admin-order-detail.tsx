@@ -13,7 +13,7 @@ import { ORDER_STATUS_LABEL, canTransition } from "@/db/schema/rules";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import PageHeader from "@/components/admin/shared/page-header";
-import { formatVnd } from "@/features/product/data/tech-products";
+import { formatVnd } from "@/features/product/product-helpers";
 import {
   markCodOrderPaid,
   markOnlineOrderPaid,
@@ -53,7 +53,11 @@ const NEXT_ACTION: Partial<
   },
 };
 
-export function AdminOrderDetail({ initialOrder }: { initialOrder: OrderRecord }) {
+export function AdminOrderDetail({
+  initialOrder,
+}: {
+  initialOrder: OrderRecord;
+}) {
   const [order, setOrder] = useState(initialOrder);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -122,7 +126,9 @@ export function AdminOrderDetail({ initialOrder }: { initialOrder: OrderRecord }
           </div>
           <span className="text-sm text-gray-600">
             {order.paymentMethod === "online" ? "Chuyển khoản QR" : "COD"} ·{" "}
-            {order.paymentStatus === "paid" ? "Đã thanh toán" : "Chưa thanh toán"}
+            {order.paymentStatus === "paid"
+              ? "Đã thanh toán"
+              : "Chưa thanh toán"}
           </span>
         </div>
 
@@ -195,22 +201,40 @@ export function AdminOrderDetail({ initialOrder }: { initialOrder: OrderRecord }
 
       <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
         <section className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-          <h2 className="border-b border-gray-200 px-4 py-3 font-semibold">Sản phẩm</h2>
+          <h2 className="border-b border-gray-200 px-4 py-3 font-semibold">
+            Sản phẩm
+          </h2>
           <div className="divide-y divide-gray-100">
             {order.items.map((item) => (
-              <div key={item.variantId} className="flex justify-between gap-4 px-4 py-3">
+              <div
+                key={item.variantId}
+                className="flex justify-between gap-4 px-4 py-3"
+              >
                 <div>
                   <p className="font-medium">{item.productName}</p>
-                  <p className="text-sm text-gray-500">{item.variantLabel} · {item.sku} × {item.quantity}</p>
+                  <p className="text-sm text-gray-500">
+                    {item.variantLabel} · {item.sku} × {item.quantity}
+                  </p>
                 </div>
-                <p className="shrink-0 font-medium">{formatVnd(item.unitPrice * item.quantity)}</p>
+                <p className="shrink-0 font-medium">
+                  {formatVnd(item.unitPrice * item.quantity)}
+                </p>
               </div>
             ))}
           </div>
           <div className="space-y-1 border-t border-gray-200 p-4 text-sm">
-            <p className="flex justify-between"><span>Tạm tính</span><span>{formatVnd(order.subtotal)}</span></p>
-            <p className="flex justify-between"><span>Phí vận chuyển</span><span>{formatVnd(order.shippingFee)}</span></p>
-            <p className="flex justify-between pt-2 text-base font-bold"><span>Tổng cộng</span><span>{formatVnd(order.total)}</span></p>
+            <p className="flex justify-between">
+              <span>Tạm tính</span>
+              <span>{formatVnd(order.subtotal)}</span>
+            </p>
+            <p className="flex justify-between">
+              <span>Phí vận chuyển</span>
+              <span>{formatVnd(order.shippingFee)}</span>
+            </p>
+            <p className="flex justify-between pt-2 text-base font-bold">
+              <span>Tổng cộng</span>
+              <span>{formatVnd(order.total)}</span>
+            </p>
           </div>
         </section>
         <aside className="space-y-4 rounded-xl border border-gray-200 bg-white p-4">
@@ -218,17 +242,29 @@ export function AdminOrderDetail({ initialOrder }: { initialOrder: OrderRecord }
             <h2 className="font-semibold">Thông tin nhận hàng</h2>
             <p className="mt-2 text-sm">{order.recipientName}</p>
             <p className="text-sm text-gray-600">{order.phone}</p>
-            <p className="text-sm text-gray-600">{order.addressLine}, {order.province}</p>
-            {order.note && <p className="mt-2 text-sm text-gray-500">Ghi chú: {order.note}</p>}
+            <p className="text-sm text-gray-600">
+              {order.addressLine}, {order.province}
+            </p>
+            {order.note && (
+              <p className="mt-2 text-sm text-gray-500">
+                Ghi chú: {order.note}
+              </p>
+            )}
           </div>
           <div className="border-t border-gray-200 pt-4">
             <h2 className="font-semibold">Lịch sử trạng thái</h2>
             <ol className="mt-3 space-y-3">
               {[...order.events].reverse().map((event, index) => (
                 <li key={`${event.createdAt}-${index}`} className="text-sm">
-                  <p className="font-medium">{ORDER_STATUS_LABEL[event.toStatus]}</p>
-                  <p className="text-xs text-gray-500">{formatOrderDate(event.createdAt)}</p>
-                  {event.note && <p className="text-xs text-gray-600">{event.note}</p>}
+                  <p className="font-medium">
+                    {ORDER_STATUS_LABEL[event.toStatus]}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    {formatOrderDate(event.createdAt)}
+                  </p>
+                  {event.note && (
+                    <p className="text-xs text-gray-600">{event.note}</p>
+                  )}
                 </li>
               ))}
             </ol>

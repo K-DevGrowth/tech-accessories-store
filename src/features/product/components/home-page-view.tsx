@@ -22,10 +22,7 @@ import { StorefrontShell } from "@/components/ui/storefront-shell";
 import { CartDrawer } from "../../cart/components/cart-drawer";
 import { useCart } from "../../cart/hooks/use-cart";
 import { useToast } from "@/components/ui/toast-provider";
-import {
-  getProductDisplay,
-  type ProductWithDetails,
-} from "../data/tech-products";
+import { getProductDisplay, type ProductWithDetails } from "../product-helpers";
 import type { Category } from "@/db/schema/catalog";
 
 const BESTSELLER_LIMIT = 4; // số sản phẩm ở mục "Sản phẩm bán chạy"

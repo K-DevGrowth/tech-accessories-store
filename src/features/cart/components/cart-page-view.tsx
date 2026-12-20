@@ -30,7 +30,7 @@ import {
   getPrimaryImage,
   getVariantLabel,
   type ProductWithDetails,
-} from "../../product/data/tech-products";
+} from "../../product/product-helpers";
 
 interface CartPageViewProps {
   catalog?: ProductWithDetails[];

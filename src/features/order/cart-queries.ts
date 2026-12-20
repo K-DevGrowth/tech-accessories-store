@@ -1,5 +1,5 @@
 import { db } from "@/db/db";
-import type { ProductWithDetails } from "@/features/product/data/tech-products";
+import type { ProductWithDetails } from "@/features/product/product-helpers";
 
 export async function getCartCatalog(): Promise<ProductWithDetails[]> {
   return db.query.products.findMany({

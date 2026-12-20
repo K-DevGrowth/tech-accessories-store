@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { VietQR } from "vietqr";
-import { formatVnd } from "@/features/product/data/tech-products";
+import { formatVnd } from "@/features/product/product-helpers";
 
 const ACCOUNT = {
   bank: process.env.NEXT_PUBLIC_VIETQR_BANK_BIN ?? "",

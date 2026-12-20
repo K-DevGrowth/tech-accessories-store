@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import {
   BadgeCheck,
@@ -281,7 +281,7 @@ function AddressBook({ userId }: { userId: string }) {
       ? "Số điện thoại phải gồm đúng 10 chữ số."
       : null;
 
-  const loadAddresses = useCallback(async () => {
+  async function loadAddresses() {
     try {
       const result = await getSavedAddresses();
       if (result.success) {
@@ -301,7 +301,7 @@ function AddressBook({ userId }: { userId: string }) {
     } finally {
       setIsLoading(false);
     }
-  }, [userId]);
+  }
 
   useEffect(() => {
     let cancelled = false;

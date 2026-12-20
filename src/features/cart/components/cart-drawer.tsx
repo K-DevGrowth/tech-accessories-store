@@ -17,7 +17,7 @@ import {
   formatVnd,
   getPrimaryImage,
   getVariantLabel,
-} from "../../product/data/tech-products";
+} from "../../product/product-helpers";
 import type { CartEntry } from "../hooks/use-cart";
 
 interface CartDrawerProps {

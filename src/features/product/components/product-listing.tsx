@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Container } from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,7 @@ import {
   getProductDisplay,
   type ProductWithDetails,
   type SortOption,
-} from "../data/tech-products";
+} from "../product-helpers";
 import type { Category } from "@/db/schema/catalog";
 
 interface ProductListingProps {
@@ -33,15 +33,19 @@ export default function ProductPage({
   const cart = useCart(products);
   const notify = useToast();
 
-  const filteredProducts = useMemo(() => {
-    const filtered = filterAndSortProducts(
-      products,
-      selectedSlug,
-      sortBy,
-      categories,
-    );
-    return filtered;
-  }, [categories, products, selectedSlug, sortBy]);
+  const filteredProducts = filterAndSortProducts(
+    products,
+    selectedSlug,
+    sortBy,
+    categories,
+  );
+
+  const tabs = [{ slug: "all", name: "Tất cả" }, ...categories];
+
+  async function handleAddToCart(productName: string, variantId: number) {
+    const added = await cart.addVariantToCart(variantId);
+    if (added) notify(`Đã thêm ${productName} vào giỏ hàng.`);
+  }
 
   return (
     <StorefrontShell
@@ -77,36 +81,22 @@ export default function ProductPage({
               aria-label="Danh mục sản phẩm"
               className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 -mx-1 px-1"
             >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={selectedSlug === "all"}
-                onClick={() => setSelectedSlug("all")}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
-                  selectedSlug === "all"
-                    ? "bg-brand-navy text-white"
-                    : "text-text-secondary hover:text-brand-navy hover:bg-surface-card"
-                }`}
-              >
-                Tất cả
-              </button>
-
-              {categories.map((cat) => {
-                const isActive = selectedSlug === cat.slug;
+              {tabs.map((tab) => {
+                const isActive = selectedSlug === tab.slug;
                 return (
                   <button
-                    key={cat.id}
+                    key={tab.slug}
                     type="button"
                     role="tab"
                     aria-selected={isActive}
-                    onClick={() => setSelectedSlug(cat.slug)}
+                    onClick={() => setSelectedSlug(tab.slug)}
                     className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                       isActive
                         ? "bg-brand-navy text-white"
                         : "text-text-secondary hover:text-brand-navy hover:bg-surface-card"
                     }`}
                   >
-                    {cat.name}
+                    {tab.name}
                   </button>
                 );
               })}
@@ -162,16 +152,7 @@ export default function ProductPage({
                     }
                     onAddToCart={
                       variantId
-                        ? () => {
-                            void cart
-                              .addVariantToCart(variantId)
-                              .then((added) => {
-                                if (added)
-                                  notify(
-                                    `Đã thêm ${product.name} vào giỏ hàng.`,
-                                  );
-                              });
-                          }
+                        ? () => void handleAddToCart(product.name, variantId)
                         : undefined
                     }
                   />

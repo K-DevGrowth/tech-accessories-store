@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { ORDER_STATUS_LABEL } from "@/db/schema/rules";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -13,17 +13,15 @@ type StatusFilter = "all" | OrderStatus;
 export function AdminOrdersTable({ orders }: { orders: OrderRecord[] }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<StatusFilter>("all");
-  const filteredOrders = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
-    return orders.filter(
-      (order) =>
-        (status === "all" || order.status === status) &&
-        (!normalizedQuery ||
-          order.code.toLowerCase().includes(normalizedQuery) ||
-          order.recipientName.toLowerCase().includes(normalizedQuery) ||
-          order.phone.includes(normalizedQuery)),
-    );
-  }, [orders, query, status]);
+  const normalizedQuery = query.trim().toLowerCase();
+  const filteredOrders = orders.filter(
+    (order) =>
+      (status === "all" || order.status === status) &&
+      (!normalizedQuery ||
+        order.code.toLowerCase().includes(normalizedQuery) ||
+        order.recipientName.toLowerCase().includes(normalizedQuery) ||
+        order.phone.includes(normalizedQuery)),
+  );
 
   return (
     <section className="overflow-hidden rounded-xl border border-gray-200 bg-white">

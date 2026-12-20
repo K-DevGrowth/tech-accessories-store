@@ -4,7 +4,7 @@ import type { CartEntry } from "@/features/cart/hooks/use-cart";
 import {
   getPrimaryImage,
   getVariantLabel,
-} from "@/features/product/data/tech-products";
+} from "@/features/product/product-helpers";
 
 export const ORDER_STATUS_BADGE: Record<OrderStatus, BadgeVariant> = {
   pending: "default",
@@ -137,19 +137,4 @@ export function collectCheckoutStockIssues(
   }
 
   return issues;
-}
-
-export function buildCheckoutItems(items: CartEntry[]): CheckoutOrderItem[] {
-  return items.map((item) => {
-    const primaryImage = getPrimaryImage(item.product);
-    return {
-      variantId: item.variant.id,
-      productName: item.product.name,
-      variantLabel: getVariantLabel(item.variant),
-      sku: item.variant.sku,
-      imageUrl: item.variant.imageUrl ?? primaryImage.url ?? null,
-      quantity: item.quantity,
-      unitPrice: item.variant.price,
-    };
-  });
 }

@@ -1,12 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Pencil, Search } from "lucide-react";
-import { formatVnd } from "@/features/product/data/tech-products";
+import { formatVnd } from "@/features/product/product-helpers";
 import type { Category } from "@/db/schema";
 
 export interface AdminProductRow {
@@ -35,26 +35,24 @@ export default function ProductsTable({
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [visibilityFilter, setVisibilityFilter] = useState("all");
 
-  const filteredRows = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return products.filter((item) => {
-      const matchesSearch =
-        !q ||
-        item.name.toLowerCase().includes(q) ||
-        item.slug.toLowerCase().includes(q) ||
-        item.skus.some((sku) => sku.toLowerCase().includes(q));
+  const q = search.trim().toLowerCase();
+  const filteredRows = products.filter((item) => {
+    const matchesSearch =
+      !q ||
+      item.name.toLowerCase().includes(q) ||
+      item.slug.toLowerCase().includes(q) ||
+      item.skus.some((sku) => sku.toLowerCase().includes(q));
 
-      const matchesCategory =
-        categoryFilter === "all" || item.categorySlug === categoryFilter;
+    const matchesCategory =
+      categoryFilter === "all" || item.categorySlug === categoryFilter;
 
-      const matchesVisibility =
-        visibilityFilter === "all" ||
-        (visibilityFilter === "active" && item.isActive) ||
-        (visibilityFilter === "hidden" && !item.isActive);
+    const matchesVisibility =
+      visibilityFilter === "all" ||
+      (visibilityFilter === "active" && item.isActive) ||
+      (visibilityFilter === "hidden" && !item.isActive);
 
-      return matchesSearch && matchesCategory && matchesVisibility;
-    });
-  }, [products, search, categoryFilter, visibilityFilter]);
+    return matchesSearch && matchesCategory && matchesVisibility;
+  });
 
   return (
     <>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Check, Minus, Plus, Star } from "lucide-react";
@@ -28,7 +28,7 @@ import {
   getVariantLabel,
   getVisibleReviewStats,
   type ProductWithDetails,
-} from "../data/tech-products";
+} from "../product-helpers";
 
 interface ProductDetailViewProps {
   product: ProductWithDetails;
@@ -84,9 +84,8 @@ export default function ProductDetailView({
     ? Object.entries(currentVariant.attributes)
     : [];
 
-  const { visibleReviews, averageRating } = useMemo(
-    () => getVisibleReviewStats(product.reviews),
-    [product.reviews],
+  const { visibleReviews, averageRating } = getVisibleReviewStats(
+    product.reviews,
   );
 
   const handleSelectVariant = (variantId: number) => {

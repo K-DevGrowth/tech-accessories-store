@@ -26,7 +26,7 @@ import { Container } from "@/components/ui/container";
 import { StorefrontShell } from "@/components/ui/storefront-shell";
 import { CartDrawer } from "@/features/cart/components/cart-drawer";
 import { useCart } from "@/features/cart/hooks/use-cart";
-import { formatVnd } from "@/features/product/data/tech-products";
+import { formatVnd } from "@/features/product/product-helpers";
 import { OnlinePaymentQr } from "./online-payment-qr";
 import { cancelCustomerOrder } from "../order-actions";
 import type { OrderRecord, OrderStatus } from "../order-types";

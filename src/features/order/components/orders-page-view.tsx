@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Package } from "lucide-react";
@@ -19,7 +19,7 @@ import { Container } from "@/components/ui/container";
 import { StorefrontShell } from "@/components/ui/storefront-shell";
 import { CartDrawer } from "@/features/cart/components/cart-drawer";
 import { useCart } from "@/features/cart/hooks/use-cart";
-import { formatVnd } from "@/features/product/data/tech-products";
+import { formatVnd } from "@/features/product/product-helpers";
 import type { OrderRecord, OrderStatus } from "../order-types";
 import { ORDER_STATUS_BADGE, formatOrderDate } from "../order-helpers";
 
@@ -42,10 +42,10 @@ export default function OrdersPageView({
   const cart = useCart();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
 
-  const filteredOrders = useMemo(() => {
-    if (statusFilter === "all") return initialOrders;
-    return initialOrders.filter((order) => order.status === statusFilter);
-  }, [initialOrders, statusFilter]);
+  const filteredOrders =
+    statusFilter === "all"
+      ? initialOrders
+      : initialOrders.filter((order) => order.status === statusFilter);
 
   return (
     <StorefrontShell

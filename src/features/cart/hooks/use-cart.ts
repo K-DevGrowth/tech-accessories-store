@@ -1,9 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
 import type { ProductVariant } from "@/db/schema/catalog";
 import { MAX_QTY_PER_LINE } from "@/db/schema/rules";
-import type { ProductWithDetails } from "../../product/data/tech-products";
+import type { ProductWithDetails } from "../../product/product-helpers";
 import { useCartContext } from "../cart-provider";
 
 export interface CartEntry {
@@ -21,88 +20,69 @@ export interface CartEntry {
 export function useCart(products: ProductWithDetails[] = []) {
   const context = useCartContext();
 
-  const variantLookup = useMemo(() => {
-    const map = new Map<
-      number,
-      { product: ProductWithDetails; variant: ProductVariant }
-    >();
-    for (const product of products) {
-      for (const variant of product.variants) {
-        map.set(variant.id, { product, variant });
-      }
+  // Tra nhanh từ variantId sang { sản phẩm, biến thể }
+  const variantLookup = new Map<
+    number,
+    { product: ProductWithDetails; variant: ProductVariant }
+  >();
+  for (const product of products) {
+    for (const variant of product.variants) {
+      variantLookup.set(variant.id, { product, variant });
     }
-    return map;
-  }, [products]);
+  }
 
-  const items = useMemo<CartEntry[]>(() => {
-    return context.storedItems
-      .map((entry) => {
-        const found = variantLookup.get(entry.variantId);
-        if (!found) return null;
+  // Ghép dữ liệu giỏ (chỉ có variantId + số lượng) với thông tin sản phẩm.
+  // flatMap: trả [] nghĩa là bỏ qua dòng này, trả [entry] nghĩa là giữ lại.
+  const items = context.storedItems.flatMap((stored): CartEntry[] => {
+    const found = variantLookup.get(stored.variantId);
+    if (!found) return [];
 
-        const { product, variant } = found;
-        const isHidden = !product.isActive || !variant.isActive;
-        const isOutOfStock = !isHidden && variant.stock <= 0;
-        const maxAllowed =
-          isHidden || isOutOfStock
-            ? 0
-            : Math.min(MAX_QTY_PER_LINE, variant.stock);
+    const { product, variant } = found;
+    const isHidden = !product.isActive || !variant.isActive;
+    const isOutOfStock = !isHidden && variant.stock <= 0;
+    const maxAllowed =
+      isHidden || isOutOfStock ? 0 : Math.min(MAX_QTY_PER_LINE, variant.stock);
 
-        return {
-          product,
-          variant,
-          quantity: entry.quantity,
-          priceAtAdd: entry.priceAtAdd,
-          maxAllowed,
-          isHidden,
-          isOutOfStock,
-          exceedsStock: maxAllowed > 0 && entry.quantity > maxAllowed,
-          priceChanged: variant.price !== entry.priceAtAdd,
-        };
-      })
-      .filter((entry): entry is CartEntry => Boolean(entry));
-  }, [context.storedItems, variantLookup]);
+    return [
+      {
+        product,
+        variant,
+        quantity: stored.quantity,
+        priceAtAdd: stored.priceAtAdd,
+        maxAllowed,
+        isHidden,
+        isOutOfStock,
+        exceedsStock: maxAllowed > 0 && stored.quantity > maxAllowed,
+        priceChanged: variant.price !== stored.priceAtAdd,
+      },
+    ];
+  });
 
-  const quantities = useMemo(() => {
-    const record: Record<number, number> = {};
-    for (const item of items) {
-      record[item.variant.id] = item.quantity;
-    }
-    return record;
-  }, [items]);
+  const quantities: Record<number, number> = {};
+  let activeCount = 0;
+  let subtotal = 0;
 
-  const totalCount = useMemo(
-    () => context.storedItems.reduce((sum, item) => sum + item.quantity, 0),
-    [context.storedItems],
+  for (const item of items) {
+    quantities[item.variant.id] = item.quantity;
+
+    // Số lượng thực sự mua được. Nếu sản phẩm bị ẩn hoặc hết hàng thì
+    // maxAllowed = 0 nên kết quả tự động là 0, không cần kiểm tra riêng.
+    const buyable = Math.min(item.quantity, item.maxAllowed);
+    activeCount += buyable;
+    subtotal += item.variant.price * buyable;
+  }
+
+  const totalCount = context.storedItems.reduce(
+    (sum, item) => sum + item.quantity,
+    0,
   );
-  const activeCount = useMemo(
-    () =>
-      items.reduce((sum, item) => {
-        if (item.isHidden || item.isOutOfStock) return sum;
-        return sum + Math.min(item.quantity, item.maxAllowed);
-      }, 0),
-    [items],
-  );
-  const subtotal = useMemo(
-    () =>
-      items.reduce((sum, item) => {
-        if (item.isHidden || item.isOutOfStock) return sum;
-        return (
-          sum + item.variant.price * Math.min(item.quantity, item.maxAllowed)
-        );
-      }, 0),
-    [items],
-  );
-  const hasIssues = useMemo(
-    () =>
-      items.some(
-        (item) =>
-          item.isHidden ||
-          item.isOutOfStock ||
-          item.exceedsStock ||
-          item.priceChanged,
-      ),
-    [items],
+
+  const hasIssues = items.some(
+    (item) =>
+      item.isHidden ||
+      item.isOutOfStock ||
+      item.exceedsStock ||
+      item.priceChanged,
   );
 
   return {
