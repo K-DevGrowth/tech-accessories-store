@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import type { ProductVariant } from "@/db/schema/catalog";
 import { MAX_QTY_PER_LINE } from "@/db/schema/rules";
-import type { ProductWithDetails } from "../data/tech-products";
+import type { ProductWithDetails } from "../../product/data/tech-products";
 import { useCartContext } from "../cart-provider";
 
 export interface CartEntry {
@@ -88,8 +88,7 @@ export function useCart(products: ProductWithDetails[] = []) {
       items.reduce((sum, item) => {
         if (item.isHidden || item.isOutOfStock) return sum;
         return (
-          sum +
-          item.variant.price * Math.min(item.quantity, item.maxAllowed)
+          sum + item.variant.price * Math.min(item.quantity, item.maxAllowed)
         );
       }, 0),
     [items],

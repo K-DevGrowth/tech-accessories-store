@@ -14,19 +14,28 @@ const BrandSchema = z.object({
 });
 
 function unauthorized(): ActionResult {
-  return { success: false, error: "Bạn không có quyền thực hiện thao tác này." };
+  return {
+    success: false,
+    error: "Bạn không có quyền thực hiện thao tác này.",
+  };
 }
 
+// Tạo mới (không truyền id) hoặc cập nhật (có id)
 export async function saveBrand(
   formData: FormData,
   id?: number,
 ): Promise<ActionResult> {
+  // 1. Chỉ admin mới được thực hiện
   if (!(await getCurrentAdminId())) return unauthorized();
+
   try {
+    // 2. Lấy dữ liệu từ form và kiểm tra không để trống
     const data = BrandSchema.parse({
       name: formData.get("name"),
       slug: formData.get("slug"),
     });
+
+    // 3. Lưu vào database
     if (id === undefined) {
       await db.insert(brands).values(data);
     } else {
@@ -40,15 +49,19 @@ export async function saveBrand(
     console.error(error);
     return {
       success: false,
-      error: "Không thể lưu thương hiệu. Hãy kiểm tra tên và slug có bị trùng không.",
+      error:
+        "Không thể lưu thương hiệu. Hãy kiểm tra tên và slug có bị trùng không.",
     };
   }
 }
 
 export async function deleteBrand(id: number): Promise<ActionResult> {
   if (!(await getCurrentAdminId())) return unauthorized();
+
   try {
     const brandId = z.number().int().positive().parse(id);
+
+    // Không cho xóa nếu vẫn còn sản phẩm thuộc thương hiệu này
     const inUse = await db.query.products.findFirst({
       where: { brandId },
       columns: { id: true },
@@ -56,9 +69,11 @@ export async function deleteBrand(id: number): Promise<ActionResult> {
     if (inUse) {
       return {
         success: false,
-        error: "Thương hiệu còn sản phẩm, hãy chuyển sản phẩm sang thương hiệu khác trước.",
+        error:
+          "Thương hiệu còn sản phẩm, hãy chuyển sản phẩm sang thương hiệu khác trước.",
       };
     }
+
     await db.delete(brands).where(eq(brands.id, brandId));
     revalidatePath("/admin/brands");
     return { success: true };

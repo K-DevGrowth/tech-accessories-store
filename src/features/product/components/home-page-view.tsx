@@ -19,8 +19,8 @@ import { Container } from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/ui/product-card";
 import { StorefrontShell } from "@/components/ui/storefront-shell";
-import { CartDrawer } from "./cart-drawer";
-import { useCart } from "../hooks/use-cart";
+import { CartDrawer } from "../../cart/components/cart-drawer";
+import { useCart } from "../../cart/hooks/use-cart";
 import { useToast } from "@/components/ui/toast-provider";
 import {
   getProductDisplay,

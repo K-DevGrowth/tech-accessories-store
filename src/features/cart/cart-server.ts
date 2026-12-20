@@ -78,7 +78,10 @@ export async function getCartOwner({
 }: {
   createGuest?: boolean;
 } = {}): Promise<CartOwner> {
-  const [cookieStore, requestHeaders] = await Promise.all([cookies(), headers()]);
+  const [cookieStore, requestHeaders] = await Promise.all([
+    cookies(),
+    headers(),
+  ]);
   const session = await auth.api.getSession({ headers: requestHeaders });
   const token = cookieStore.get(GUEST_CART_COOKIE)?.value;
   const guestCartId = hashGuestToken(token ?? "");

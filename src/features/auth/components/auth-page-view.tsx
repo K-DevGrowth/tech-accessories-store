@@ -7,7 +7,7 @@ import { Container } from "@/components/ui/container";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { StorefrontShell } from "@/components/ui/storefront-shell";
-import { useCart } from "@/features/product/hooks/use-cart";
+import { useCart } from "@/features/cart/hooks/use-cart";
 import { authClient } from "@/lib/auth/auth-client";
 
 type AuthTab = "login" | "register";
@@ -54,9 +54,7 @@ export default function AuthPageView({
     }
   };
 
-  const handleEmailSubmit = async (
-    event: React.FormEvent<HTMLFormElement>,
-  ) => {
+  const handleEmailSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setNotice(null);
     setIsPending(true);
@@ -163,10 +161,7 @@ export default function AuthPageView({
             </div>
 
             {activeTab === "login" ? (
-              <form
-                onSubmit={handleEmailSubmit}
-                className="space-y-4"
-              >
+              <form onSubmit={handleEmailSubmit} className="space-y-4">
                 <div className="space-y-1.5">
                   <Label htmlFor={loginEmailId}>Email</Label>
                   <Input
@@ -194,7 +189,10 @@ export default function AuthPageView({
                 </div>
 
                 {notice && (
-                  <p role="alert" className="text-xs text-brand-primary bg-brand-indigo-light border border-brand-indigo-border rounded-lg px-3 py-2">
+                  <p
+                    role="alert"
+                    className="text-xs text-brand-primary bg-brand-indigo-light border border-brand-indigo-border rounded-lg px-3 py-2"
+                  >
                     {notice}
                   </p>
                 )}
@@ -243,10 +241,7 @@ export default function AuthPageView({
                 </Button>
               </form>
             ) : (
-              <form
-                onSubmit={handleEmailSubmit}
-                className="space-y-4"
-              >
+              <form onSubmit={handleEmailSubmit} className="space-y-4">
                 <div className="space-y-1.5">
                   <Label htmlFor={registerNameId}>Họ và tên</Label>
                   <Input
@@ -296,7 +291,10 @@ export default function AuthPageView({
                 </div>
 
                 {notice && (
-                  <p role="alert" className="text-xs text-brand-primary bg-brand-indigo-light border border-brand-indigo-border rounded-lg px-3 py-2">
+                  <p
+                    role="alert"
+                    className="text-xs text-brand-primary bg-brand-indigo-light border border-brand-indigo-border rounded-lg px-3 py-2"
+                  >
                     {notice}
                   </p>
                 )}
@@ -348,7 +346,6 @@ export default function AuthPageView({
           </div>
         </Container>
       </main>
-
     </StorefrontShell>
   );
 }

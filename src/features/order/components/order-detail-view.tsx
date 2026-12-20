@@ -24,8 +24,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { StorefrontShell } from "@/components/ui/storefront-shell";
-import { CartDrawer } from "@/features/product/components/cart-drawer";
-import { useCart } from "@/features/product/hooks/use-cart";
+import { CartDrawer } from "@/features/cart/components/cart-drawer";
+import { useCart } from "@/features/cart/hooks/use-cart";
 import { formatVnd } from "@/features/product/data/tech-products";
 import { OnlinePaymentQr } from "./online-payment-qr";
 import { cancelCustomerOrder } from "../order-actions";
@@ -63,9 +63,7 @@ export default function OrderDetailView({
       canTransition(order.status, "cancelled", "customer")
     : false;
 
-  const currentStepIndex = order
-    ? PROGRESS_STEPS.indexOf(order.status)
-    : -1;
+  const currentStepIndex = order ? PROGRESS_STEPS.indexOf(order.status) : -1;
   const deliveryEstimate =
     order && order.status !== "cancelled"
       ? getDeliveryEstimate(order.events)
@@ -211,7 +209,10 @@ export default function OrderDetailView({
                                   ...current,
                                   status: result.data.status,
                                   paymentStatus: result.data.paymentStatus,
-                                  events: [...current.events, result.data.event],
+                                  events: [
+                                    ...current.events,
+                                    result.data.event,
+                                  ],
                                 }
                               : current,
                           );
@@ -505,7 +506,6 @@ export default function OrderDetailView({
           )}
         </Container>
       </main>
-
     </StorefrontShell>
   );
 }

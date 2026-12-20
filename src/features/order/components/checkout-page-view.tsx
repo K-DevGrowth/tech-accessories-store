@@ -28,7 +28,7 @@ import {
   getSavedAddresses,
   type SavedAddress,
 } from "@/features/address/address-queries";
-import { useCart } from "@/features/product/hooks/use-cart";
+import { useCart } from "@/features/cart/hooks/use-cart";
 import {
   formatVnd,
   getPrimaryImage,
@@ -148,8 +148,7 @@ export default function CheckoutPageView({
     };
   }, [isSessionPending, userId]);
 
-  const currentAddresses =
-    addressOwnerId === userId ? savedAddresses : [];
+  const currentAddresses = addressOwnerId === userId ? savedAddresses : [];
 
   const selectSavedAddress = (value: string) => {
     setSelectedAddressId(value);
@@ -162,10 +161,7 @@ export default function CheckoutPageView({
     setAddressLine(address.addressLine);
   };
 
-  const rawSubtotal = useMemo(
-    () => cart.subtotal,
-    [cart.subtotal],
-  );
+  const rawSubtotal = useMemo(() => cart.subtotal, [cart.subtotal]);
 
   const shippingFee = useMemo(
     () => (rawSubtotal > 0 ? calcShippingFee(rawSubtotal) : 0),
@@ -479,7 +475,10 @@ export default function CheckoutPageView({
 
                     {session && (
                       <div className="space-y-1">
-                        <Label htmlFor="saved-address-select" className="text-xs">
+                        <Label
+                          htmlFor="saved-address-select"
+                          className="text-xs"
+                        >
                           Chọn địa chỉ đã lưu
                         </Label>
                         {userId && addressOwnerId !== userId ? (
@@ -801,7 +800,9 @@ export default function CheckoutPageView({
                       disabled={isSubmittingOrder}
                       className="w-full h-11 rounded-lg font-semibold cursor-pointer"
                     >
-                      {isSubmittingOrder ? "Đang tạo đơn..." : "Xác nhận đặt hàng"}
+                      {isSubmittingOrder
+                        ? "Đang tạo đơn..."
+                        : "Xác nhận đặt hàng"}
                     </Button>
 
                     <Link
@@ -818,7 +819,6 @@ export default function CheckoutPageView({
           )}
         </Container>
       </main>
-
     </StorefrontShell>
   );
 }

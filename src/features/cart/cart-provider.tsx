@@ -25,10 +25,7 @@ interface CartContextValue {
   setCartOpen: (open: boolean) => void;
   addVariantToCart: (variantId: number, quantity?: number) => Promise<boolean>;
   updateQuantity: (variantId: number, delta: number) => Promise<boolean>;
-  setVariantQuantity: (
-    variantId: number,
-    quantity: number,
-  ) => Promise<boolean>;
+  setVariantQuantity: (variantId: number, quantity: number) => Promise<boolean>;
   removeVariant: (variantId: number) => Promise<boolean>;
   clearCart: () => Promise<boolean>;
 }
@@ -55,9 +52,7 @@ export function CartProvider({
 
   const runMutation = useCallback(
     <T,>(
-      mutation: (
-        current: StoredCartItem[],
-      ) => Promise<MutationOutcome<T>>,
+      mutation: (current: StoredCartItem[]) => Promise<MutationOutcome<T>>,
       fallbackError: string,
     ): Promise<T | undefined> => {
       const task = queue.current.then(async () => {
@@ -87,23 +82,19 @@ export function CartProvider({
 
   const addVariantToCart = useCallback(
     async (variantId: number, quantity = 1) =>
-      (await runMutation(
-        async (current) => {
-          const result = await addCartItem({ variantId, quantity });
-          const previousQuantity =
-            current.find((item) => item.variantId === variantId)?.quantity ??
-            0;
-          const nextQuantity = result.success
-            ? (result.data.find((item) => item.variantId === variantId)
-                ?.quantity ?? 0)
-            : previousQuantity;
-          return {
-            result,
-            value: nextQuantity > previousQuantity,
-          };
-        },
-        "Không thể thêm sản phẩm vào giỏ hàng.",
-      )) ?? false,
+      (await runMutation(async (current) => {
+        const result = await addCartItem({ variantId, quantity });
+        const previousQuantity =
+          current.find((item) => item.variantId === variantId)?.quantity ?? 0;
+        const nextQuantity = result.success
+          ? (result.data.find((item) => item.variantId === variantId)
+              ?.quantity ?? 0)
+          : previousQuantity;
+        return {
+          result,
+          value: nextQuantity > previousQuantity,
+        };
+      }, "Không thể thêm sản phẩm vào giỏ hàng.")) ?? false,
     [runMutation],
   );
 

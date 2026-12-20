@@ -17,7 +17,7 @@ import {
   formatVnd,
   getPrimaryImage,
   getVariantLabel,
-} from "../data/tech-products";
+} from "../../product/data/tech-products";
 import type { CartEntry } from "../hooks/use-cart";
 
 interface CartDrawerProps {
@@ -164,7 +164,9 @@ export function CartDrawer({
                             onClick={() => {
                               void onRemoveItem(variant.id).then((removed) => {
                                 if (removed) {
-                                  notify(`Đã xóa ${product.name} khỏi giỏ hàng.`);
+                                  notify(
+                                    `Đã xóa ${product.name} khỏi giỏ hàng.`,
+                                  );
                                 }
                               });
                             }}

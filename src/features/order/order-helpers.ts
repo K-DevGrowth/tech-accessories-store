@@ -1,6 +1,6 @@
 import type { BadgeVariant } from "@/components/ui/badge";
 import type { OrderStatus, OrderStatusEventRecord } from "./order-types";
-import type { CartEntry } from "@/features/product/hooks/use-cart";
+import type { CartEntry } from "@/features/cart/hooks/use-cart";
 import {
   getPrimaryImage,
   getVariantLabel,

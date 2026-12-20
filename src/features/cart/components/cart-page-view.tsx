@@ -30,15 +30,13 @@ import {
   getPrimaryImage,
   getVariantLabel,
   type ProductWithDetails,
-} from "../data/tech-products";
+} from "../../product/data/tech-products";
 
 interface CartPageViewProps {
   catalog?: ProductWithDetails[];
 }
 
-export default function CartPageView({
-  catalog = [],
-}: CartPageViewProps) {
+export default function CartPageView({ catalog = [] }: CartPageViewProps) {
   const cart = useCart(catalog);
   const notify = useToast();
 
@@ -77,7 +75,8 @@ export default function CartPageView({
                 type="button"
                 onClick={() => {
                   void cart.clearCart().then((cleared) => {
-                    if (cleared) notify("Đã xóa tất cả sản phẩm khỏi giỏ hàng.");
+                    if (cleared)
+                      notify("Đã xóa tất cả sản phẩm khỏi giỏ hàng.");
                   });
                 }}
                 className="text-xs font-medium text-text-muted hover:text-tech-red transition-colors cursor-pointer"
@@ -314,11 +313,15 @@ export default function CartPageView({
                             <button
                               type="button"
                               onClick={() => {
-                                void cart.removeVariant(variant.id).then((removed) => {
-                                  if (removed) {
-                                    notify(`Đã xóa ${product.name} khỏi giỏ hàng.`);
-                                  }
-                                });
+                                void cart
+                                  .removeVariant(variant.id)
+                                  .then((removed) => {
+                                    if (removed) {
+                                      notify(
+                                        `Đã xóa ${product.name} khỏi giỏ hàng.`,
+                                      );
+                                    }
+                                  });
                               }}
                               aria-label={`Xóa ${product.name} khỏi giỏ hàng`}
                               className="inline-flex items-center gap-1.5 text-xs font-medium text-text-muted hover:text-tech-red transition-colors cursor-pointer"
@@ -389,7 +392,6 @@ export default function CartPageView({
           )}
         </Container>
       </main>
-
     </StorefrontShell>
   );
 }

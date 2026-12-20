@@ -3,8 +3,8 @@ import "./globals.css";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
 import { ToastProvider } from "@/components/ui/toast-provider";
-import { CartProvider } from "@/features/product/cart-provider";
-import { CartStateProvider } from "@/features/product/cart-state-provider";
+import { CartProvider } from "@/features/cart/cart-provider";
+import { CartStateProvider } from "@/features/cart/cart-state-provider";
 import { cn } from "@/lib/utils";
 
 const geist = Geist({

@@ -6,8 +6,8 @@ import { Container } from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
 import { StorefrontShell } from "@/components/ui/storefront-shell";
 import { ProductCard } from "@/components/ui/product-card";
-import { CartDrawer } from "./cart-drawer";
-import { useCart } from "../hooks/use-cart";
+import { CartDrawer } from "../../cart/components/cart-drawer";
+import { useCart } from "../../cart/hooks/use-cart";
 import { useToast } from "@/components/ui/toast-provider";
 import {
   filterAndSortProducts,
@@ -163,9 +163,14 @@ export default function ProductPage({
                     onAddToCart={
                       variantId
                         ? () => {
-                            void cart.addVariantToCart(variantId).then((added) => {
-                              if (added) notify(`Đã thêm ${product.name} vào giỏ hàng.`);
-                            });
+                            void cart
+                              .addVariantToCart(variantId)
+                              .then((added) => {
+                                if (added)
+                                  notify(
+                                    `Đã thêm ${product.name} vào giỏ hàng.`,
+                                  );
+                              });
                           }
                         : undefined
                     }
@@ -176,7 +181,6 @@ export default function ProductPage({
           )}
         </Container>
       </main>
-
     </StorefrontShell>
   );
 }

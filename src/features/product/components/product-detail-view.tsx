@@ -17,9 +17,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { StorefrontShell } from "@/components/ui/storefront-shell";
-import { CartDrawer } from "./cart-drawer";
+import { CartDrawer } from "../../cart/components/cart-drawer";
 import { ProductReviewForm } from "./product-review-form";
-import { useCart } from "../hooks/use-cart";
+import { useCart } from "../../cart/hooks/use-cart";
 import { useToast } from "@/components/ui/toast-provider";
 import {
   formatVnd,
@@ -438,7 +438,6 @@ export default function ProductDetailView({
           </section>
         </Container>
       </main>
-
     </StorefrontShell>
   );
 }

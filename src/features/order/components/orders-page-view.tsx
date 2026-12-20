@@ -17,8 +17,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { StorefrontShell } from "@/components/ui/storefront-shell";
-import { CartDrawer } from "@/features/product/components/cart-drawer";
-import { useCart } from "@/features/product/hooks/use-cart";
+import { CartDrawer } from "@/features/cart/components/cart-drawer";
+import { useCart } from "@/features/cart/hooks/use-cart";
 import { formatVnd } from "@/features/product/data/tech-products";
 import type { OrderRecord, OrderStatus } from "../order-types";
 import { ORDER_STATUS_BADGE, formatOrderDate } from "../order-helpers";
@@ -255,7 +255,6 @@ export default function OrdersPageView({
           )}
         </Container>
       </main>
-
     </StorefrontShell>
   );
 }

@@ -35,7 +35,7 @@ import {
   getSavedAddresses,
   type SavedAddress,
 } from "@/features/address/address-queries";
-import { useCart } from "@/features/product/hooks/use-cart";
+import { useCart } from "@/features/cart/hooks/use-cart";
 import { authClient } from "@/lib/auth/auth-client";
 import { VIETNAM_PROVINCES } from "@/lib/vietnam-provinces";
 
@@ -334,8 +334,7 @@ function AddressBook({ userId }: { userId: string }) {
     };
   }, [userId]);
 
-  const currentAddresses =
-    addressOwnerId === userId ? savedAddresses : [];
+  const currentAddresses = addressOwnerId === userId ? savedAddresses : [];
 
   const handleCreateAddress = async (
     event: React.FormEvent<HTMLFormElement>,
@@ -497,9 +496,7 @@ function AddressBook({ userId }: { userId: string }) {
                       phoneError ? "saved-address-phone-error" : undefined
                     }
                     onValueChange={(value) => {
-                      setPhone(
-                        value.replace(/\D/g, "").slice(0, 10),
-                      );
+                      setPhone(value.replace(/\D/g, "").slice(0, 10));
                       setFormError(null);
                     }}
                     onBlur={() => setPhoneTouched(true)}
