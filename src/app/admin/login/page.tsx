@@ -1,15 +1,48 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { authClient } from "@/lib/auth/auth-client";
 
 export default function AdminLoginPage() {
   const emailId = useId();
   const passwordId = useId();
+  const router = useRouter();
+  const [notice, setNotice] = useState<string | null>(null);
+  const [isPending, setIsPending] = useState(false);
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setNotice(null);
+    setIsPending(true);
+
+    const formData = new FormData(event.currentTarget);
+    try {
+      const { error } = await authClient.signIn.email({
+        email: String(formData.get("email")),
+        password: String(formData.get("password")),
+        callbackURL: "/admin",
+      });
+
+      if (error) {
+        setNotice(error.message ?? "Đăng nhập thất bại.");
+        return;
+      }
+
+      router.replace("/admin");
+      router.refresh();
+    } catch (error) {
+      console.error(error);
+      setNotice("Không thể kết nối. Vui lòng thử lại.");
+    } finally {
+      setIsPending(false);
+    }
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4 py-12 font-sans antialiased">
@@ -26,12 +59,14 @@ export default function AdminLoginPage() {
           </p>
         </div>
 
-        <div className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor={emailId}>Email quản trị</Label>
             <Input
               id={emailId}
+              name="email"
               type="email"
+              autoComplete="username"
               required
               className="h-9"
             />
@@ -41,21 +76,30 @@ export default function AdminLoginPage() {
             <Label htmlFor={passwordId}>Mật khẩu</Label>
             <Input
               id={passwordId}
+              name="password"
               type="password"
               placeholder="••••••••"
+              autoComplete="current-password"
               required
               className="h-9"
             />
           </div>
 
+          {notice && (
+            <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800">
+              {notice}
+            </p>
+          )}
+
           <Button
-            type="button"
+            type="submit"
             variant="primary"
             className="w-full h-9 rounded-lg font-semibold cursor-pointer"
+            disabled={isPending}
           >
-            Đăng nhập Admin
+            {isPending ? "Đang đăng nhập..." : "Đăng nhập Admin"}
           </Button>
-        </div>
+        </form>
 
         <div className="mt-5 pt-4 border-t border-slate-100 text-center">
           <Link

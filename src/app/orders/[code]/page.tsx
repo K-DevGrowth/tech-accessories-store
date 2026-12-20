@@ -1,5 +1,9 @@
 import { Suspense } from "react";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import OrderDetailView from "@/features/order/components/order-detail-view";
+import { getUserOrderByCode } from "@/features/order/order-queries";
+import { auth } from "@/lib/auth/auth";
 
 export default function OrderDetailPage({
   params,
@@ -7,7 +11,7 @@ export default function OrderDetailPage({
   params: Promise<{ code: string }>;
 }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<div className="min-h-screen bg-surface-canvas" />}>
       <OrderDetailContent params={params} />
     </Suspense>
   );
@@ -19,6 +23,12 @@ async function OrderDetailContent({
   params: Promise<{ code: string }>;
 }) {
   const { code } = await params;
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) redirect("/auth");
 
-  return <OrderDetailView code={decodeURIComponent(code)} />;
+  const order = await getUserOrderByCode(
+    session.user.id,
+    decodeURIComponent(code),
+  );
+  return <OrderDetailView code={decodeURIComponent(code)} initialOrder={order} />;
 }

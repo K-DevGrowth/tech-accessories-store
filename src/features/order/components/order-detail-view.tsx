@@ -16,15 +16,17 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import { Navbar } from "@/components/ui/navbar";
+import { StorefrontShell } from "@/components/ui/storefront-shell";
 import { CartDrawer } from "@/features/product/components/cart-drawer";
 import { useCart } from "@/features/product/hooks/use-cart";
 import { formatVnd } from "@/features/product/data/tech-products";
-import { useOrders, type OrderStatus } from "../hooks/use-orders";
+import { cancelCustomerOrder } from "../order-actions";
+import type { OrderRecord, OrderStatus } from "../order-types";
 import { ORDER_STATUS_BADGE, formatOrderDate } from "../order-helpers";
 
 interface OrderDetailViewProps {
   code: string;
+  initialOrder: OrderRecord | null;
 }
 
 const PROGRESS_STEPS: OrderStatus[] = [
@@ -34,12 +36,15 @@ const PROGRESS_STEPS: OrderStatus[] = [
   "delivered",
 ];
 
-export default function OrderDetailView({ code }: OrderDetailViewProps) {
-  const { orders, cancelOrder } = useOrders();
+export default function OrderDetailView({
+  code,
+  initialOrder,
+}: OrderDetailViewProps) {
   const cart = useCart();
+  const [order, setOrder] = useState(initialOrder);
   const [confirmingCancel, setConfirmingCancel] = useState(false);
-
-  const order = orders.find((item) => item.code === code);
+  const [canceling, setCanceling] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
   const canCancel = order
     ? canTransition(order.status, "cancelled", "customer")
     : false;
@@ -49,13 +54,11 @@ export default function OrderDetailView({ code }: OrderDetailViewProps) {
     : -1;
 
   return (
-    <div className="min-h-screen flex flex-col bg-surface-canvas text-text-main selection:bg-brand-primary selection:text-white font-sans antialiased">
-      <Navbar
-        activePage="orders"
-        cartCount={cart.totalCount}
-        onOpenCart={() => cart.setCartOpen(true)}
-      />
-
+    <StorefrontShell
+      activePage="orders"
+      cartCount={cart.totalCount}
+      onOpenCart={() => cart.setCartOpen(true)}
+    >
       <CartDrawer
         open={cart.cartOpen}
         onOpenChange={cart.setCartOpen}
@@ -158,17 +161,39 @@ export default function OrderDetailView({ code }: OrderDetailViewProps) {
                       type="button"
                       variant="destructive"
                       size="sm"
-                      onClick={() => {
-                        cancelOrder(order.code);
+                      disabled={canceling}
+                      onClick={async () => {
+                        setCanceling(true);
+                        setActionError(null);
+                        const result = await cancelCustomerOrder(order.code);
+                        setCanceling(false);
+                        if (!result.success) {
+                          setActionError(result.error);
+                          return;
+                        }
+                        setOrder((current) =>
+                          current
+                            ? {
+                                ...current,
+                                status: result.data.status,
+                                events: [...current.events, result.data.event],
+                              }
+                            : current,
+                        );
                         setConfirmingCancel(false);
                       }}
                       className="rounded-lg font-semibold cursor-pointer"
                     >
-                      Xác nhận hủy
+                      {canceling ? "Đang hủy..." : "Xác nhận hủy"}
                     </Button>
                   </div>
                 )}
               </div>
+              {actionError && (
+                <p role="alert" className="text-sm text-red-600">
+                  {actionError}
+                </p>
+              )}
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 {/* Left: Status Progress + Product Snapshot */}
@@ -376,32 +401,6 @@ export default function OrderDetailView({ code }: OrderDetailViewProps) {
         </Container>
       </main>
 
-      <footer className="py-5 border-t border-tech-border bg-white text-xs text-text-muted">
-        <Container className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <span>
-            <strong className="font-bold text-brand-navy">TECHGEAR</strong> ·
-            Phụ kiện công nghệ
-          </span>
-          <div className="flex items-center gap-5">
-            <Link href="/" className="hover:text-brand-navy transition-colors">
-              Trang chủ
-            </Link>
-            <Link
-              href="/products"
-              className="hover:text-brand-navy transition-colors"
-            >
-              Trang sản phẩm
-            </Link>
-            <Link
-              href="/admin"
-              className="hover:text-brand-navy transition-colors"
-            >
-              Admin dashboard
-            </Link>
-            <span>© 2026</span>
-          </div>
-        </Container>
-      </footer>
-    </div>
+    </StorefrontShell>
   );
 }

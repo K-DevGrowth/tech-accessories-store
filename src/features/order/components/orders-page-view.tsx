@@ -16,11 +16,11 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import { Navbar } from "@/components/ui/navbar";
+import { StorefrontShell } from "@/components/ui/storefront-shell";
 import { CartDrawer } from "@/features/product/components/cart-drawer";
 import { useCart } from "@/features/product/hooks/use-cart";
 import { formatVnd } from "@/features/product/data/tech-products";
-import { useOrders, type OrderStatus } from "../hooks/use-orders";
+import type { OrderRecord, OrderStatus } from "../order-types";
 import { ORDER_STATUS_BADGE, formatOrderDate } from "../order-helpers";
 
 type StatusFilter = "all" | OrderStatus;
@@ -34,24 +34,25 @@ const STATUS_FILTERS: Array<{ id: StatusFilter; label: string }> = [
   { id: "cancelled", label: ORDER_STATUS_LABEL.cancelled },
 ];
 
-export default function OrdersPageView() {
-  const { orders } = useOrders();
+export default function OrdersPageView({
+  initialOrders,
+}: {
+  initialOrders: OrderRecord[];
+}) {
   const cart = useCart();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
 
   const filteredOrders = useMemo(() => {
-    if (statusFilter === "all") return orders;
-    return orders.filter((order) => order.status === statusFilter);
-  }, [orders, statusFilter]);
+    if (statusFilter === "all") return initialOrders;
+    return initialOrders.filter((order) => order.status === statusFilter);
+  }, [initialOrders, statusFilter]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-surface-canvas text-text-main selection:bg-brand-primary selection:text-white font-sans antialiased">
-      <Navbar
-        activePage="orders"
-        cartCount={cart.totalCount}
-        onOpenCart={() => cart.setCartOpen(true)}
-      />
-
+    <StorefrontShell
+      activePage="orders"
+      cartCount={cart.totalCount}
+      onOpenCart={() => cart.setCartOpen(true)}
+    >
       <CartDrawer
         open={cart.cartOpen}
         onOpenChange={cart.setCartOpen}
@@ -251,32 +252,6 @@ export default function OrdersPageView() {
         </Container>
       </main>
 
-      <footer className="py-5 border-t border-tech-border bg-white text-xs text-text-muted">
-        <Container className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <span>
-            <strong className="font-bold text-brand-navy">TECHGEAR</strong> ·
-            Phụ kiện công nghệ
-          </span>
-          <div className="flex items-center gap-5">
-            <Link href="/" className="hover:text-brand-navy transition-colors">
-              Trang chủ
-            </Link>
-            <Link
-              href="/products"
-              className="hover:text-brand-navy transition-colors"
-            >
-              Trang sản phẩm
-            </Link>
-            <Link
-              href="/admin"
-              className="hover:text-brand-navy transition-colors"
-            >
-              Admin dashboard
-            </Link>
-            <span>© 2026</span>
-          </div>
-        </Container>
-      </footer>
-    </div>
+    </StorefrontShell>
   );
 }

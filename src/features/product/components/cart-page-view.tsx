@@ -22,7 +22,8 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import { Navbar } from "@/components/ui/navbar";
+import { StorefrontShell } from "@/components/ui/storefront-shell";
+import { useToast } from "@/components/ui/toast-provider";
 import { useCart } from "../hooks/use-cart";
 import {
   formatVnd,
@@ -39,11 +40,10 @@ export default function CartPageView({
   catalog = [],
 }: CartPageViewProps) {
   const cart = useCart(catalog);
+  const notify = useToast();
 
   return (
-    <div className="min-h-screen flex flex-col bg-surface-canvas text-text-main selection:bg-brand-primary selection:text-white font-sans antialiased">
-      <Navbar activePage="cart" cartCount={cart.totalCount} />
-
+    <StorefrontShell activePage="cart" cartCount={cart.totalCount}>
       <main className="flex-1 py-5 sm:py-7">
         <Container>
           <Breadcrumb className="mb-4">
@@ -75,7 +75,10 @@ export default function CartPageView({
             {cart.items.length > 0 && (
               <button
                 type="button"
-                onClick={cart.clearCart}
+                onClick={() => {
+                  cart.clearCart();
+                  notify("Đã xóa tất cả sản phẩm khỏi giỏ hàng.");
+                }}
                 className="text-xs font-medium text-text-muted hover:text-tech-red transition-colors cursor-pointer"
               >
                 Xóa tất cả
@@ -309,7 +312,10 @@ export default function CartPageView({
 
                             <button
                               type="button"
-                              onClick={() => cart.removeVariant(variant.id)}
+                              onClick={() => {
+                                cart.removeVariant(variant.id);
+                                notify(`Đã xóa ${product.name} khỏi giỏ hàng.`);
+                              }}
                               aria-label={`Xóa ${product.name} khỏi giỏ hàng`}
                               className="inline-flex items-center gap-1.5 text-xs font-medium text-text-muted hover:text-tech-red transition-colors cursor-pointer"
                             >
@@ -380,32 +386,6 @@ export default function CartPageView({
         </Container>
       </main>
 
-      <footer className="py-5 border-t border-tech-border bg-white text-xs text-text-muted">
-        <Container className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <span>
-            <strong className="font-bold text-brand-navy">TECHGEAR</strong> ·
-            Phụ kiện công nghệ
-          </span>
-          <div className="flex items-center gap-5">
-            <Link href="/" className="hover:text-brand-navy transition-colors">
-              Trang chủ
-            </Link>
-            <Link
-              href="/products"
-              className="hover:text-brand-navy transition-colors"
-            >
-              Trang sản phẩm
-            </Link>
-            <Link
-              href="/admin"
-              className="hover:text-brand-navy transition-colors"
-            >
-              Admin dashboard
-            </Link>
-            <span>© 2026</span>
-          </div>
-        </Container>
-      </footer>
-    </div>
+    </StorefrontShell>
   );
 }

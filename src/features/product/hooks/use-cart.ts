@@ -82,32 +82,39 @@ export function useCart(products: ProductWithDetails[] = []) {
         found.variant.stock <= 0 ||
         quantity <= 0
       ) {
-        return;
+        return false;
       }
 
       const maxAllowed = Math.min(MAX_QTY_PER_LINE, found.variant.stock);
       const current = readStoredCart();
       const existing = current.find((item) => item.variantId === variantId);
 
-      const next = existing
-        ? current.map((item) =>
-            item.variantId === variantId
-              ? {
-                  ...item,
-                  quantity: Math.min(item.quantity + quantity, maxAllowed),
-                }
-              : item,
-          )
-        : [
-            ...current,
-            {
-              variantId,
-              quantity: Math.min(quantity, maxAllowed),
-              priceAtAdd: found.variant.price,
-            },
-          ];
+      if (existing) {
+        const nextQuantity = Math.min(
+          existing.quantity + quantity,
+          maxAllowed,
+        );
+        if (nextQuantity === existing.quantity) return false;
 
-      writeStoredCart(next);
+        writeStoredCart(
+          current.map((item) =>
+            item.variantId === variantId
+              ? { ...item, quantity: nextQuantity }
+              : item,
+          ),
+        );
+        return true;
+      }
+
+      writeStoredCart([
+        ...current,
+        {
+          variantId,
+          quantity: Math.min(quantity, maxAllowed),
+          priceAtAdd: found.variant.price,
+        },
+      ]);
+      return true;
     },
     [variantLookup],
   );

@@ -9,12 +9,33 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { createProduct } from "../product-actions";
+import { createProduct, updateProduct } from "../product-actions";
 
 type Option = { id: number; name: string };
 
-const newVariant = (key: number) => ({
+interface EditableProduct {
+  id: number;
+  slug: string;
+  name: string;
+  description: string;
+  categoryId: number;
+  brandId: number;
+  isActive: boolean;
+  variants: Array<{
+    id: number;
+    sku: string;
+    price: number;
+    stock: number;
+    attributes: Record<string, string>;
+    imageUrl: string | null;
+    isActive: boolean;
+  }>;
+  images: Array<{ url: string; alt: string | null; sortOrder: number }>;
+}
+
+const newVariant = (key: number, id?: number) => ({
   key,
+  id,
   sku: "",
   price: "",
   stock: "0",
@@ -31,13 +52,38 @@ const select =
 export function AdminProductForm({
   categories,
   brands,
+  initialProduct,
 }: {
   categories: Option[];
   brands: Option[];
+  initialProduct?: EditableProduct;
 }) {
-  const [state, formAction, isPending] = useActionState(createProduct, null);
-  const [variants, setVariants] = useState(() => [newVariant(0)]);
-  const [images, setImages] = useState<ReturnType<typeof newImage>[]>([]);
+  const [state, formAction, isPending] = useActionState(
+    initialProduct ? updateProduct : createProduct,
+    null,
+  );
+  const [variants, setVariants] = useState(() =>
+    initialProduct
+      ? initialProduct.variants.map((variant) => ({
+          ...newVariant(variant.id, variant.id),
+          sku: variant.sku,
+          price: String(variant.price),
+          stock: String(variant.stock),
+          attributes: JSON.stringify(variant.attributes),
+          imageUrl: variant.imageUrl ?? "",
+          isActive: variant.isActive,
+        }))
+      : [newVariant(0)],
+  );
+  const [images, setImages] = useState<ReturnType<typeof newImage>[]>(() =>
+    initialProduct
+      ? initialProduct.images.map((image, index) => ({
+          ...newImage(index),
+          url: image.url,
+          alt: image.alt ?? "",
+        }))
+      : [],
+  );
 
   function updateVariant(
     key: number,
@@ -61,6 +107,7 @@ export function AdminProductForm({
   const handleSubmit: NonNullable<ComponentProps<"form">["onSubmit"]> = (e) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
+    if (initialProduct) formData.set("productId", String(initialProduct.id));
     formData.set("variants", JSON.stringify(variants));
     formData.set(
       "images",
@@ -87,6 +134,7 @@ export function AdminProductForm({
               name="name"
               placeholder="Tên sản phẩm"
               required
+              defaultValue={initialProduct?.name}
               className="h-9"
             />
           </div>
@@ -98,6 +146,7 @@ export function AdminProductForm({
               name="slug"
               placeholder="ten-san-pham"
               required
+              defaultValue={initialProduct?.slug}
               className="h-9 font-mono text-sm"
             />
           </div>
@@ -108,6 +157,7 @@ export function AdminProductForm({
               id="product-description"
               name="description"
               rows={4}
+              defaultValue={initialProduct?.description}
               className="w-full rounded-lg border border-input bg-white px-3 py-2 text-sm text-gray-700 outline-none focus-visible:border-ring"
             />
           </div>
@@ -118,7 +168,7 @@ export function AdminProductForm({
               id="product-category"
               name="categoryId"
               required
-              defaultValue=""
+              defaultValue={initialProduct ? String(initialProduct.categoryId) : ""}
               className={select}
             >
               <option value="" disabled>
@@ -138,7 +188,7 @@ export function AdminProductForm({
               id="product-brand"
               name="brandId"
               required
-              defaultValue=""
+              defaultValue={initialProduct ? String(initialProduct.brandId) : ""}
               className={select}
             >
               <option value="" disabled>
@@ -153,7 +203,11 @@ export function AdminProductForm({
           </div>
 
           <label className="flex items-center gap-2 text-sm text-gray-700 sm:col-span-2">
-            <input type="checkbox" name="isActive" defaultChecked />
+            <input
+              type="checkbox"
+              name="isActive"
+              defaultChecked={initialProduct?.isActive ?? true}
+            />
             Đang bán
           </label>
         </div>
@@ -354,7 +408,11 @@ export function AdminProductForm({
 
       <div className="flex justify-end">
         <Button type="submit" variant="primary" disabled={isPending}>
-          {isPending ? "Đang lưu..." : "Tạo sản phẩm"}
+          {isPending
+            ? "Đang lưu..."
+            : initialProduct
+              ? "Lưu thay đổi"
+              : "Tạo sản phẩm"}
         </Button>
       </div>
     </form>

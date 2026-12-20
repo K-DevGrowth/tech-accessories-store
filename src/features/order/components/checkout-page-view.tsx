@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -23,16 +23,22 @@ import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Navbar } from "@/components/ui/navbar";
+import { StorefrontShell } from "@/components/ui/storefront-shell";
+import {
+  getSavedAddresses,
+  type SavedAddress,
+} from "@/features/address/address-queries";
 import { useCart } from "@/features/product/hooks/use-cart";
-import { useOrders } from "@/features/order/hooks/use-orders";
 import {
   formatVnd,
   getPrimaryImage,
   type ProductWithDetails,
 } from "@/features/product/data/tech-products";
+import { authClient } from "@/lib/auth/auth-client";
+import { VIETNAM_PROVINCES } from "@/lib/vietnam-provinces";
+import { createOrder } from "@/features/order/order-actions";
+import type { PaymentMethod } from "@/features/order/order-types";
 import {
-  buildCheckoutItems,
   collectCheckoutStockIssues,
   type CheckoutStockIssue,
 } from "../order-helpers";
@@ -40,8 +46,6 @@ import {
 interface CheckoutPageViewProps {
   catalog?: ProductWithDetails[];
 }
-
-type PaymentMethod = "cod" | "online";
 
 interface ConfirmedOrderSummary {
   code: string;
@@ -63,40 +67,98 @@ interface ConfirmedOrderSummary {
   total: number;
 }
 
-const PROVINCES = [
-  "TP. Hồ Chí Minh",
-  "Hà Nội",
-  "Đà Nẵng",
-  "Hải Phòng",
-  "Cần Thơ",
-  "Bình Dương",
-  "Đồng Nai",
-  "Khánh Hòa",
-  "Thừa Thiên Huế",
-  "Khác",
-] as const;
-
 export default function CheckoutPageView({
   catalog = [],
 }: CheckoutPageViewProps) {
   const cart = useCart(catalog);
-  const { addOrder } = useOrders();
+  const { data: session, isPending: isSessionPending } =
+    authClient.useSession();
 
   const [recipientName, setRecipientName] = useState("");
   const [phone, setPhone] = useState("");
-  const [province, setProvince] = useState<string>(PROVINCES[0]);
+  const [province, setProvince] = useState<string>(VIETNAM_PROVINCES[0]);
   const [addressLine, setAddressLine] = useState("");
+  const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
+  const [addressOwnerId, setAddressOwnerId] = useState<string | null>(null);
+  const [selectedAddressId, setSelectedAddressId] = useState("");
+  const [addressNotice, setAddressNotice] = useState<string | null>(null);
   const [note, setNote] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
   const [stockIssues, setStockIssues] = useState<CheckoutStockIssue[]>([]);
   const [confirmedOrder, setConfirmedOrder] =
     useState<ConfirmedOrderSummary | null>(null);
+  const [orderError, setOrderError] = useState<string | null>(null);
+  const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
+  const [phoneTouched, setPhoneTouched] = useState(false);
 
   const nameId = useId();
   const phoneId = useId();
+  const phoneError =
+    phoneTouched && phone.length !== 10
+      ? "Số điện thoại phải gồm đúng 10 chữ số."
+      : null;
   const provinceId = useId();
   const addressId = useId();
   const noteId = useId();
+  const userId = session?.user.id;
+
+  useEffect(() => {
+    let cancelled = false;
+
+    if (isSessionPending || !userId) return;
+
+    void getSavedAddresses()
+      .then((result) => {
+        if (cancelled) return;
+        setAddressOwnerId(userId);
+        if (!result.success) {
+          setSavedAddresses([]);
+          setSelectedAddressId("");
+          setAddressNotice(result.error);
+          return;
+        }
+
+        setSavedAddresses(result.data);
+        setAddressNotice(null);
+        const address =
+          result.data.find((item) => item.isDefault) ?? result.data[0];
+        if (address) {
+          setSelectedAddressId(String(address.id));
+          setRecipientName(address.recipientName);
+          setPhone(address.phone);
+          setProvince(address.province);
+          setAddressLine(address.addressLine);
+        } else {
+          setSelectedAddressId("");
+        }
+      })
+      .catch((error: unknown) => {
+        console.error(error);
+        if (!cancelled) {
+          setAddressOwnerId(userId);
+          setSavedAddresses([]);
+          setSelectedAddressId("");
+          setAddressNotice("Không thể tải địa chỉ đã lưu.");
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isSessionPending, userId]);
+
+  const currentAddresses =
+    addressOwnerId === userId ? savedAddresses : [];
+
+  const selectSavedAddress = (value: string) => {
+    setSelectedAddressId(value);
+    const address = savedAddresses.find((item) => String(item.id) === value);
+    if (!address) return;
+
+    setRecipientName(address.recipientName);
+    setPhone(address.phone);
+    setProvince(address.province);
+    setAddressLine(address.addressLine);
+  };
 
   const rawSubtotal = useMemo(
     () =>
@@ -114,9 +176,9 @@ export default function CheckoutPageView({
 
   const total = rawSubtotal + shippingFee;
 
-  const handleConfirm = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleConfirm = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (cart.items.length === 0) return;
+    if (cart.items.length === 0 || isSubmittingOrder) return;
 
     const issues = collectCheckoutStockIssues(cart.items);
     if (issues.length > 0) {
@@ -125,55 +187,52 @@ export default function CheckoutPageView({
     }
 
     setStockIssues([]);
-    const now = new Date();
-    const code = `DH-${String(now.getTime()).slice(-6)}`;
-    const items = buildCheckoutItems(cart.items);
+    setOrderError(null);
+    setIsSubmittingOrder(true);
 
-    addOrder({
-      code,
-      status: "pending",
-      paymentMethod,
-      paymentStatus: "unpaid",
-      subtotal: rawSubtotal,
-      shippingFee,
-      total,
-      recipientName: recipientName.trim(),
-      phone: phone.trim(),
-      province,
-      addressLine: addressLine.trim(),
-      note: note.trim() || undefined,
-      createdAt: now.toISOString(),
-      items,
-      events: [
-        {
-          fromStatus: null,
-          toStatus: "pending",
-          note: "Đơn hàng được tạo",
-          createdAt: now.toISOString(),
-        },
-      ],
-    });
+    try {
+      const result = await createOrder({
+        items: cart.items.map(({ variant, quantity }) => ({
+          variantId: variant.id,
+          quantity,
+        })),
+        recipientName,
+        phone,
+        province,
+        addressLine,
+        note,
+      });
 
-    setConfirmedOrder({
-      code,
-      recipientName: recipientName.trim(),
-      phone: phone.trim(),
-      province,
-      addressLine: addressLine.trim(),
-      note: note.trim(),
-      paymentMethod,
-      items,
-      subtotal: rawSubtotal,
-      shippingFee,
-      total,
-    });
-    cart.clearCart();
+      if (!result.success) {
+        setOrderError(result.error);
+        return;
+      }
+
+      const order = result.data;
+      setConfirmedOrder({
+        code: order.code,
+        recipientName: order.recipientName,
+        phone: order.phone,
+        province: order.province,
+        addressLine: order.addressLine,
+        note: order.note ?? "",
+        paymentMethod: order.paymentMethod,
+        items: order.items,
+        subtotal: order.subtotal,
+        shippingFee: order.shippingFee,
+        total: order.total,
+      });
+      cart.clearCart();
+    } catch (error) {
+      console.error(error);
+      setOrderError("Không thể kết nối để đặt hàng. Vui lòng thử lại.");
+    } finally {
+      setIsSubmittingOrder(false);
+    }
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-surface-canvas text-text-main selection:bg-brand-primary selection:text-white font-sans antialiased">
-      <Navbar activePage="checkout" cartCount={cart.totalCount} />
-
+    <StorefrontShell activePage="checkout" cartCount={cart.totalCount}>
       <main className="flex-1 py-5 sm:py-7">
         <Container>
           <Breadcrumb className="mb-4">
@@ -394,6 +453,15 @@ export default function CheckoutPageView({
                 </div>
               )}
 
+              {orderError && (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+                >
+                  {orderError}
+                </p>
+              )}
+
               <form
                 onSubmit={handleConfirm}
                 className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
@@ -405,6 +473,52 @@ export default function CheckoutPageView({
                       Địa chỉ nhận hàng
                     </h1>
 
+                    {session && (
+                      <div className="space-y-1">
+                        <Label htmlFor="saved-address-select" className="text-xs">
+                          Chọn địa chỉ đã lưu
+                        </Label>
+                        {userId && addressOwnerId !== userId ? (
+                          <p role="status" className="text-xs text-text-muted">
+                            Đang tải địa chỉ...
+                          </p>
+                        ) : currentAddresses.length > 0 ? (
+                          <select
+                            id="saved-address-select"
+                            value={selectedAddressId}
+                            onChange={(event) =>
+                              selectSavedAddress(event.target.value)
+                            }
+                            className="h-9 w-full rounded-lg border border-input bg-white px-2.5 text-sm text-brand-navy outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 cursor-pointer"
+                          >
+                            <option value="">Tự nhập địa chỉ</option>
+                            {currentAddresses.map((address) => (
+                              <option key={address.id} value={address.id}>
+                                {address.recipientName} · {address.phone} ·{" "}
+                                {address.addressLine}, {address.province}
+                                {address.isDefault ? " (Mặc định)" : ""}
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
+                          <p className="text-xs text-text-muted">
+                            Chưa có địa chỉ đã lưu.{" "}
+                            <Link
+                              href="/profile"
+                              className="font-medium text-brand-primary underline"
+                            >
+                              Thêm trong hồ sơ
+                            </Link>
+                          </p>
+                        )}
+                        {addressNotice && (
+                          <p role="status" className="text-xs text-rose-700">
+                            {addressNotice}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                       <div className="space-y-1">
                         <Label htmlFor={nameId} className="text-xs">
@@ -414,9 +528,13 @@ export default function CheckoutPageView({
                           id={nameId}
                           type="text"
                           value={recipientName}
-                          onChange={(e) => setRecipientName(e.target.value)}
+                          onValueChange={(value) => {
+                            setSelectedAddressId("");
+                            setRecipientName(value);
+                          }}
                           placeholder="Nguyễn Văn A"
                           required
+                          maxLength={100}
                           className="h-9"
                         />
                       </div>
@@ -428,12 +546,38 @@ export default function CheckoutPageView({
                         <Input
                           id={phoneId}
                           type="tel"
+                          inputMode="numeric"
                           value={phone}
-                          onChange={(e) => setPhone(e.target.value)}
+                          onValueChange={(value) => {
+                            setSelectedAddressId("");
+                            setPhone(value.replace(/\D/g, "").slice(0, 10));
+                          }}
                           placeholder="0901234567"
                           required
+                          minLength={10}
+                          maxLength={10}
+                          pattern="[0-9]{10}"
+                          title="Số điện thoại phải gồm đúng 10 chữ số."
+                          aria-invalid={Boolean(phoneError)}
+                          aria-describedby={
+                            phoneError ? `${phoneId}-error` : undefined
+                          }
+                          onBlur={() => setPhoneTouched(true)}
+                          onInvalid={(event) => {
+                            event.preventDefault();
+                            setPhoneTouched(true);
+                          }}
                           className="h-9"
                         />
+                        {phoneError && (
+                          <p
+                            id={`${phoneId}-error`}
+                            role="alert"
+                            className="text-xs text-rose-700"
+                          >
+                            {phoneError}
+                          </p>
+                        )}
                       </div>
                     </div>
 
@@ -445,10 +589,13 @@ export default function CheckoutPageView({
                         <select
                           id={provinceId}
                           value={province}
-                          onChange={(e) => setProvince(e.target.value)}
+                          onChange={(e) => {
+                            setSelectedAddressId("");
+                            setProvince(e.target.value);
+                          }}
                           className="h-9 w-full rounded-lg border border-input bg-white px-2.5 text-sm text-brand-navy outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 cursor-pointer"
                         >
-                          {PROVINCES.map((p) => (
+                          {VIETNAM_PROVINCES.map((p) => (
                             <option key={p} value={p}>
                               {p}
                             </option>
@@ -464,7 +611,7 @@ export default function CheckoutPageView({
                           id={noteId}
                           type="text"
                           value={note}
-                          onChange={(e) => setNote(e.target.value)}
+                          onValueChange={setNote}
                           placeholder="Giao giờ hành chính..."
                           className="h-9"
                         />
@@ -479,9 +626,13 @@ export default function CheckoutPageView({
                         id={addressId}
                         type="text"
                         value={addressLine}
-                        onChange={(e) => setAddressLine(e.target.value)}
+                        onValueChange={(value) => {
+                          setSelectedAddressId("");
+                          setAddressLine(value);
+                        }}
                         placeholder="Số nhà, tên đường, phường/xã"
                         required
+                        maxLength={300}
                         className="h-9"
                       />
                     </div>
@@ -492,56 +643,13 @@ export default function CheckoutPageView({
                       Phương thức thanh toán
                     </h2>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <label
-                        className={`flex items-start gap-2.5 rounded-xl border p-3.5 cursor-pointer transition-colors ${
-                          paymentMethod === "cod"
-                            ? "border-brand-primary bg-brand-indigo-light/50"
-                            : "border-tech-border hover:border-tech-border-strong"
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="paymentMethod"
-                          value="cod"
-                          checked={paymentMethod === "cod"}
-                          onChange={() => setPaymentMethod("cod")}
-                          className="mt-1 accent-brand-primary"
-                        />
-                        <div>
-                          <div className="text-xs sm:text-sm font-semibold text-brand-navy">
-                            Thanh toán khi nhận hàng (COD)
-                          </div>
-                          <p className="text-[11px] text-text-muted mt-0.5">
-                            Trả tiền mặt trực tiếp khi nhận hàng.
-                          </p>
-                        </div>
-                      </label>
-
-                      <label
-                        className={`flex items-start gap-2.5 rounded-xl border p-3.5 cursor-pointer transition-colors ${
-                          paymentMethod === "online"
-                            ? "border-brand-primary bg-brand-indigo-light/50"
-                            : "border-tech-border hover:border-tech-border-strong"
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="paymentMethod"
-                          value="online"
-                          checked={paymentMethod === "online"}
-                          onChange={() => setPaymentMethod("online")}
-                          className="mt-1 accent-brand-primary"
-                        />
-                        <div>
-                          <div className="text-xs sm:text-sm font-semibold text-brand-navy">
-                            Thanh toán trực tuyến
-                          </div>
-                          <p className="text-[11px] text-text-muted mt-0.5">
-                            Chưa tích hợp cổng thanh toán.
-                          </p>
-                        </div>
-                      </label>
+                    <div className="rounded-xl border border-brand-indigo-border bg-brand-indigo-light/50 p-4">
+                      <p className="text-sm font-semibold text-brand-navy">
+                        Thanh toán khi nhận hàng (COD)
+                      </p>
+                      <p className="mt-1 text-xs text-text-muted">
+                        Thanh toán trực tiếp khi nhận hàng.
+                      </p>
                     </div>
                   </section>
                 </div>
@@ -655,9 +763,10 @@ export default function CheckoutPageView({
                       type="submit"
                       variant="primary"
                       size="lg"
+                      disabled={isSubmittingOrder}
                       className="w-full h-11 rounded-lg font-semibold cursor-pointer"
                     >
-                      Xác nhận đặt hàng
+                      {isSubmittingOrder ? "Đang tạo đơn..." : "Xác nhận đặt hàng"}
                     </Button>
 
                     <Link
@@ -675,32 +784,6 @@ export default function CheckoutPageView({
         </Container>
       </main>
 
-      <footer className="py-5 border-t border-tech-border bg-white text-xs text-text-muted">
-        <Container className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <span>
-            <strong className="font-bold text-brand-navy">TECHGEAR</strong> ·
-            Phụ kiện công nghệ
-          </span>
-          <div className="flex items-center gap-5">
-            <Link href="/" className="hover:text-brand-navy transition-colors">
-              Trang chủ
-            </Link>
-            <Link
-              href="/products"
-              className="hover:text-brand-navy transition-colors"
-            >
-              Trang sản phẩm
-            </Link>
-            <Link
-              href="/admin"
-              className="hover:text-brand-navy transition-colors"
-            >
-              Admin dashboard
-            </Link>
-            <span>© 2026</span>
-          </div>
-        </Container>
-      </footer>
-    </div>
+    </StorefrontShell>
   );
 }

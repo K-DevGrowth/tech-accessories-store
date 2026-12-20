@@ -16,9 +16,11 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import { Navbar } from "@/components/ui/navbar";
+import { StorefrontShell } from "@/components/ui/storefront-shell";
 import { CartDrawer } from "./cart-drawer";
+import { ProductReviewForm } from "./product-review-form";
 import { useCart } from "../hooks/use-cart";
+import { useToast } from "@/components/ui/toast-provider";
 import {
   formatVnd,
   getPrimaryImage,
@@ -31,6 +33,7 @@ import {
 interface ProductDetailViewProps {
   product: ProductWithDetails;
   catalog?: ProductWithDetails[];
+  reviewableOrders?: Array<{ id: number; code: string }>;
 }
 
 function formatReviewDate(date: Date): string {
@@ -45,6 +48,7 @@ function formatReviewDate(date: Date): string {
 export default function ProductDetailView({
   product,
   catalog = [],
+  reviewableOrders = [],
 }: ProductDetailViewProps) {
   const defaultVariant = getPrimaryVariant(product);
   const [selectedVariantId, setSelectedVariantId] = useState<
@@ -70,6 +74,7 @@ export default function ProductDetailView({
   const price = currentVariant?.price ?? product.minPrice;
 
   const cart = useCart(catalog);
+  const notify = useToast();
   const inCartQuantity = currentVariant
     ? (cart.quantities[currentVariant.id] ?? 0)
     : 0;
@@ -91,13 +96,11 @@ export default function ProductDetailView({
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-surface-canvas text-text-main selection:bg-brand-primary selection:text-white font-sans antialiased">
-      <Navbar
-        activePage="products"
-        cartCount={cart.totalCount}
-        onOpenCart={() => cart.setCartOpen(true)}
-      />
-
+    <StorefrontShell
+      activePage="products"
+      cartCount={cart.totalCount}
+      onOpenCart={() => cart.setCartOpen(true)}
+    >
       <CartDrawer
         open={cart.cartOpen}
         onOpenChange={cart.setCartOpen}
@@ -315,10 +318,15 @@ export default function ProductDetailView({
                     size="lg"
                     disabled={!inStock || !currentVariant || reachedCartLimit}
                     onClick={() => {
-                      if (currentVariant) {
+                      if (
+                        currentVariant &&
                         cart.addVariantToCart(
                           currentVariant.id,
                           clampedQuantity,
+                        )
+                      ) {
+                        notify(
+                          `Đã thêm ${clampedQuantity} × ${product.name} vào giỏ hàng.`,
                         );
                       }
                     }}
@@ -421,36 +429,17 @@ export default function ProductDetailView({
                 ))}
               </div>
             )}
+            <div className="mt-5 border-t border-tech-border pt-4">
+              <ProductReviewForm
+                productId={product.id}
+                slug={product.slug}
+                orders={reviewableOrders}
+              />
+            </div>
           </section>
         </Container>
       </main>
 
-      <footer className="py-5 border-t border-tech-border bg-white text-xs text-text-muted">
-        <Container className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <span>
-            <strong className="font-bold text-brand-navy">TECHGEAR</strong> ·
-            Phụ kiện công nghệ
-          </span>
-          <div className="flex items-center gap-5">
-            <Link href="/" className="hover:text-brand-navy transition-colors">
-              Trang chủ
-            </Link>
-            <Link
-              href="/products"
-              className="hover:text-brand-navy transition-colors"
-            >
-              Trang sản phẩm
-            </Link>
-            <Link
-              href="/admin"
-              className="hover:text-brand-navy transition-colors"
-            >
-              Admin dashboard
-            </Link>
-            <span>© 2026</span>
-          </div>
-        </Container>
-      </footer>
-    </div>
+    </StorefrontShell>
   );
 }

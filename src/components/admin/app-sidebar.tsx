@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import {
   Sidebar,
   SidebarContent,
@@ -19,10 +20,9 @@ import {
   Package,
   Tags,
   ReceiptText,
-  Store,
-  ExternalLink,
-  LogIn,
+  LogOut,
 } from "lucide-react";
+import { authClient } from "@/lib/auth/auth-client";
 
 interface MenuItem {
   title: string;
@@ -43,7 +43,12 @@ const items: MenuItem[] = [
   },
   {
     title: "Danh mục",
-    url: "/admin/catalog",
+    url: "/admin/categories",
+    icon: Tags,
+  },
+  {
+    title: "Thương hiệu",
+    url: "/admin/brands",
     icon: Tags,
   },
   {
@@ -53,8 +58,34 @@ const items: MenuItem[] = [
   },
 ];
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+export function AppSidebar({
+  adminUser,
+  ...props
+}: React.ComponentProps<typeof Sidebar> & {
+  adminUser: { name: string; email: string };
+}) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState<string | null>(null);
+
+  async function handleSignOut() {
+    setIsSigningOut(true);
+    setSignOutError(null);
+    try {
+      const { error } = await authClient.signOut();
+      if (error) {
+        setSignOutError(error.message ?? "Không thể đăng xuất.");
+        return;
+      }
+      router.replace("/admin/login");
+      router.refresh();
+    } catch {
+      setSignOutError("Không thể kết nối. Vui lòng thử lại.");
+    } finally {
+      setIsSigningOut(false);
+    }
+  }
 
   return (
     <Sidebar
@@ -120,23 +151,29 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       {/* 3. Footer with quick links */}
       <SidebarFooter className="border-t border-slate-100 p-2 mt-auto">
         <SidebarMenu className="gap-1">
+          <div className="truncate px-3 pb-2">
+            <p className="truncate text-xs font-semibold text-slate-800">
+              {adminUser.name}
+            </p>
+            <p className="truncate text-[11px] text-slate-500">
+              {adminUser.email}
+            </p>
+          </div>
+          {signOutError && (
+            <p role="alert" className="px-3 pb-1 text-[11px] text-red-600">
+              {signOutError}
+            </p>
+          )}
           <SidebarMenuItem>
             <SidebarMenuButton
-              render={<Link href="/admin/login" />}
+              onClick={() => void handleSignOut()}
+              disabled={isSigningOut}
               className="h-9 px-3 text-xs text-slate-600 hover:text-slate-950 hover:bg-slate-100 rounded-lg transition-colors"
             >
-              <LogIn className="size-4 shrink-0 text-slate-500" />
-              <span className="truncate flex-1">Đăng nhập quản trị</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              render={<Link href="/" />}
-              className="h-9 px-3 text-xs text-slate-600 hover:text-slate-950 hover:bg-slate-100 rounded-lg transition-colors"
-            >
-              <Store className="size-4 shrink-0 text-slate-500" />
-              <span className="truncate flex-1">Xem trang bán hàng</span>
-              <ExternalLink className="size-3 text-slate-400" />
+              <LogOut className="size-4 shrink-0 text-slate-500" />
+              <span className="truncate flex-1">
+                {isSigningOut ? "Đang đăng xuất..." : "Đăng xuất"}
+              </span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

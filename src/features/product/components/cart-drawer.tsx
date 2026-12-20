@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/ui/toast-provider";
 import {
   Sheet,
   SheetContent,
@@ -38,6 +39,8 @@ export function CartDrawer({
   onUpdateQuantity,
   onRemoveItem,
 }: CartDrawerProps) {
+  const notify = useToast();
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="w-full sm:max-w-md p-0 gap-0">
@@ -158,7 +161,10 @@ export function CartDrawer({
 
                           <button
                             type="button"
-                            onClick={() => onRemoveItem(variant.id)}
+                            onClick={() => {
+                              onRemoveItem(variant.id);
+                              notify(`Đã xóa ${product.name} khỏi giỏ hàng.`);
+                            }}
                             aria-label={`Xóa ${product.name}`}
                             className="p-1.5 text-text-subtle hover:text-tech-red transition-colors cursor-pointer"
                           >

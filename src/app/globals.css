@@ -39,16 +39,16 @@
   --color-brand-dark-border: rgba(255, 255, 255, 0.12);
 
   /* Light Canvas & Product Cards (Trắng) */
-  --color-surface-canvas: #FFFFFF;
-  --color-surface-card: #F8F9FA;
-  --color-surface-card-hover: #F1F3F5;
-  --color-surface-subtle: #F3F4F6;
-  --color-surface-muted: #E9ECEF;
+  --color-surface-canvas: #FAFAF9;
+  --color-surface-card: #FFFFFF;
+  --color-surface-card-hover: #F5F5F4;
+  --color-surface-subtle: #F5F5F4;
+  --color-surface-muted: #E7E5E4;
 
   /* Borders */
-  --color-tech-border: #E5E7EB;
-  --color-tech-border-subtle: #F1F3F5;
-  --color-tech-border-strong: #D1D5DB;
+  --color-tech-border: #E7E5E4;
+  --color-tech-border-subtle: #F1F0EE;
+  --color-tech-border-strong: #D6D3D1;
 
   /* Indicator Colors */
   --color-tech-cyan: #0284C7;
@@ -56,10 +56,10 @@
   --color-tech-red: #EF4444;
 
   /* Text & Foreground (Đen & Xanh Đen) */
-  --color-text-main: #0B132B;
-  --color-text-secondary: #334155;
-  --color-text-muted: #64748B;
-  --color-text-subtle: #94A3B8;
+  --color-text-main: #171923;
+  --color-text-secondary: #414554;
+  --color-text-muted: #737784;
+  --color-text-subtle: #9699A3;
 
   /* ==========================================================================
      BORDER RADIUS TOKENS (Precision Hardware Chamfers)
@@ -75,10 +75,10 @@
      SHADOW TOKENS
      Multi-layered soft ambient shadows for tech accessories
      ========================================================================== */
-  --shadow-tech-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
-  --shadow-tech-card: 0 4px 16px -2px rgba(11, 19, 43, 0.06), 0 1px 4px -1px rgba(11, 19, 43, 0.03);
-  --shadow-tech-hover: 0 20px 32px -8px rgba(79, 70, 229, 0.15), 0 4px 10px -2px rgba(11, 19, 43, 0.04);
-  --shadow-brand-glow: 0 6px 20px -2px rgba(79, 70, 229, 0.38);
+  --shadow-tech-sm: 0 1px 2px 0 rgba(17, 24, 39, 0.04);
+  --shadow-tech-card: 0 8px 24px -8px rgba(17, 24, 39, 0.09), 0 2px 6px -2px rgba(17, 24, 39, 0.04);
+  --shadow-tech-hover: 0 18px 36px -12px rgba(17, 24, 39, 0.16), 0 4px 10px -4px rgba(17, 24, 39, 0.06);
+  --shadow-brand-glow: 0 6px 20px -2px rgba(79, 70, 229, 0.24);
   --shadow-dark-card: 0 12px 30px -8px rgba(0, 0, 0, 0.55);
 }
 
@@ -87,8 +87,8 @@
    ========================================================================== */
 :root {
   color-scheme: light;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0.04 260);
+  --background: #FAFAF9;
+  --foreground: #171923;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0.04 260);
   --popover: oklch(1 0 0);
@@ -102,8 +102,8 @@
   --accent: #EEF2FF;
   --accent-foreground: #312E81;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0.01 260);
-  --input: oklch(0.922 0.01 260);
+  --border: #E7E5E4;
+  --input: #E7E5E4;
   --ring: #4F46E5;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);

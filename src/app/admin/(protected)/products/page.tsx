@@ -9,7 +9,7 @@ import { getCategories } from "@/features/category/category-queries";
 
 export default function ProductsPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<div className="min-h-64 bg-white" />}>
       <ProductsContent />
     </Suspense>
   );

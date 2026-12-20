@@ -1,5 +1,5 @@
 import type { BadgeVariant } from "@/components/ui/badge";
-import type { OrderStatus } from "./hooks/use-orders";
+import type { OrderStatus } from "./order-types";
 import type { CartEntry } from "@/features/product/hooks/use-cart";
 import {
   getPrimaryImage,

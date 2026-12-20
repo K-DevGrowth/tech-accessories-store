@@ -33,7 +33,7 @@ export function ProductCard({
   onAddToCart,
 }: ProductCardProps) {
   const imageStage = (
-    <div className="relative aspect-[16/10] w-full bg-surface-card overflow-hidden">
+    <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-subtle">
       {image ? (
         <Image
           src={image}
@@ -41,7 +41,7 @@ export function ProductCard({
           fill
           loading={eager ? "eager" : undefined}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-          className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+          className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
         />
       ) : (
         <div className="w-full h-full flex items-center justify-center bg-brand-navy text-white font-mono text-xs tracking-widest">
@@ -52,7 +52,7 @@ export function ProductCard({
   );
 
   return (
-    <article className="group flex flex-col h-full bg-white rounded-2xl border border-tech-border hover:border-tech-border-strong transition-all duration-200 hover:shadow-tech-card overflow-hidden">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-tech-border/70 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-tech-border-strong hover:shadow-tech-hover">
       {href ? (
         <Link href={href} className="block">
           {imageStage}
@@ -61,19 +61,19 @@ export function ProductCard({
         imageStage
       )}
 
-      <div className="p-3.5 flex flex-col flex-1">
+      <div className="flex flex-1 flex-col p-3.5 sm:p-4">
         {(categoryLabel || brandLabel) && (
-          <div className="flex items-center justify-between gap-2 text-[11px] mb-1">
-            <span className="font-medium text-brand-primary truncate">
+          <div className="mb-1.5 flex items-center justify-between gap-2 text-[10px]">
+            <span className="truncate font-semibold uppercase tracking-[0.1em] text-brand-primary">
               {categoryLabel}
             </span>
             {brandLabel && (
-              <span className="text-text-subtle shrink-0">{brandLabel}</span>
+              <span className="shrink-0 text-text-subtle">{brandLabel}</span>
             )}
           </div>
         )}
 
-        <h3 className="font-semibold text-brand-navy text-sm leading-snug line-clamp-2">
+        <h3 className="line-clamp-2 min-h-10 text-sm font-semibold leading-5 text-brand-navy">
           {href ? (
             <Link
               href={href}
@@ -92,8 +92,8 @@ export function ProductCard({
           </p>
         )}
 
-        <div className="mt-auto pt-2.5 border-t border-tech-border-subtle flex items-center justify-between gap-2">
-          <span className="text-sm sm:text-base font-bold text-brand-navy tabular-nums">
+        <div className="mt-auto flex items-center justify-between gap-2 border-t border-tech-border-subtle pt-3">
+          <span className="text-sm font-bold tabular-nums text-brand-navy sm:text-base">
             {price}
           </span>
 
@@ -103,12 +103,12 @@ export function ProductCard({
               disabled={!inStock}
               onClick={onAddToCart}
               aria-label={`Thêm ${title} vào giỏ hàng`}
-              className={`inline-flex items-center gap-1 h-8 px-2.5 rounded-lg text-xs font-medium border transition-colors shrink-0 ${
+              className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors ${
                 !inStock
-                  ? "bg-surface-card border-tech-border text-text-subtle cursor-not-allowed"
+                  ? "cursor-not-allowed bg-surface-subtle text-text-subtle"
                   : inCartQuantity > 0
-                    ? "bg-brand-indigo-light border-brand-indigo-border text-brand-primary cursor-pointer"
-                    : "bg-white border-tech-border text-brand-navy hover:border-brand-navy hover:bg-surface-card cursor-pointer"
+                    ? "cursor-pointer bg-brand-indigo-light text-brand-primary"
+                    : "cursor-pointer bg-brand-navy text-white hover:bg-brand-primary"
               }`}
             >
               {!inStock ? (

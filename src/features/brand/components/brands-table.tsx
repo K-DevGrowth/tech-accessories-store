@@ -1,4 +1,6 @@
 import type { Brand } from "@/db/schema/catalog";
+import { BrandFormDialog } from "./brand-form-dialog";
+import { DeleteBrandDialog } from "./delete-brand-dialog";
 
 export default function BrandsTable({ brands }: { brands: Brand[] }) {
   return (
@@ -29,8 +31,8 @@ export default function BrandsTable({ brands }: { brands: Brand[] }) {
 
               <td className="px-4 py-3 text-right">
                 <div className="inline-flex items-center gap-3">
-                  <button>Sửa</button>
-                  <button>Xóa</button>
+                  <BrandFormDialog brand={item} />
+                  <DeleteBrandDialog id={item.id} name={item.name} />
                 </div>
               </td>
             </tr>

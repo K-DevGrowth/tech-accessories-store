@@ -5,7 +5,7 @@ import { getProductCatalog } from "@/features/product/product-queries";
 
 export default function ProductsRoutePage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<div className="min-h-screen bg-surface-canvas" />}>
       <ProductsContent />
     </Suspense>
   );

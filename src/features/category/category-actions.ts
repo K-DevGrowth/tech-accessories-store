@@ -1,30 +1,41 @@
 "use server";
 
 import z from "zod";
-import { eq } from "drizzle-orm";
+import { eq, max } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db/db";
 import { categories } from "@/db/schema";
 import { getActionError, type ActionResult } from "@/lib/action-result";
+import { getCurrentAdminId } from "@/lib/auth/admin-access";
 
 const CreateCategorySchema = z.object({
   slug: z.string().trim().min(1),
   name: z.string().trim().min(1),
-  sortOrder: z.coerce.number().int().min(0),
 });
 
 export async function createCategory(
   formData: FormData,
 ): Promise<ActionResult> {
+  if (!(await getCurrentAdminId())) {
+    return { success: false, error: "Bạn không có quyền thực hiện thao tác này." };
+  }
+
   try {
-    const { slug, name, sortOrder } = CreateCategorySchema.parse({
+    const { slug, name } = CreateCategorySchema.parse({
       slug: formData.get("slug"),
       name: formData.get("name"),
-      sortOrder: formData.get("sortOrder"),
     });
 
-    await db.insert(categories).values({ slug, name, sortOrder });
-    revalidatePath("/admin/catalog");
+    await db.transaction(async (tx) => {
+      const [lastCategory] = await tx
+        .select({ sortOrder: max(categories.sortOrder) })
+        .from(categories);
+      const sortOrder = (lastCategory.sortOrder ?? -1) + 1;
+      await tx.insert(categories).values({ slug, name, sortOrder });
+    });
+    revalidatePath("/admin/categories");
+    revalidatePath("/products");
+    revalidatePath("/");
     return { success: true };
   } catch (error) {
     console.error(error);
@@ -43,25 +54,25 @@ export async function updateCategory(
   formData: FormData,
   id: number,
 ): Promise<ActionResult> {
+  if (!(await getCurrentAdminId())) {
+    return { success: false, error: "Bạn không có quyền thực hiện thao tác này." };
+  }
+
   try {
-    const {
-      id: categoryId,
-      name,
-      slug,
-      sortOrder,
-    } = UpdateCategorySchema.parse({
+    const { id: categoryId, name, slug } = UpdateCategorySchema.parse({
       id,
       name: formData.get("name"),
       slug: formData.get("slug"),
-      sortOrder: formData.get("sortOrder"),
     });
 
     await db
       .update(categories)
-      .set({ name, slug, sortOrder })
+      .set({ name, slug })
       .where(eq(categories.id, categoryId));
 
-    revalidatePath("/admin/catalog");
+    revalidatePath("/admin/categories");
+    revalidatePath("/products");
+    revalidatePath("/");
     return { success: true };
   } catch (error) {
     console.error(error);
@@ -73,6 +84,10 @@ export async function updateCategory(
 }
 
 export async function deleteCategory(id: number): Promise<ActionResult> {
+  if (!(await getCurrentAdminId())) {
+    return { success: false, error: "Bạn không có quyền thực hiện thao tác này." };
+  }
+
   try {
     const categoryId = z.number().int().positive().parse(id);
 
@@ -89,7 +104,9 @@ export async function deleteCategory(id: number): Promise<ActionResult> {
     }
 
     await db.delete(categories).where(eq(categories.id, categoryId));
-    revalidatePath("/admin/catalog");
+    revalidatePath("/admin/categories");
+    revalidatePath("/products");
+    revalidatePath("/");
     return { success: true };
   } catch (error) {
     console.error(error);
