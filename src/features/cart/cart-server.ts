@@ -5,6 +5,7 @@ import { db } from "@/db/db";
 import { cartItems, guestCartItems, guestCarts } from "@/db/schema/sales";
 import { auth } from "@/lib/auth/auth";
 import type { CartOwner, StoredCartItem } from "./cart-types";
+import { connection } from "next/server";
 
 const GUEST_CART_COOKIE = "techgear_guest_cart";
 const GUEST_CART_MAX_AGE = 60 * 60 * 24 * 30;
@@ -161,6 +162,7 @@ export async function getCartItemsForOwner(
 }
 
 export async function getInitialCartItems(): Promise<StoredCartItem[]> {
+  await connection();
   const owner = await getCartOwner();
   return getCartItemsForOwner(owner);
 }
