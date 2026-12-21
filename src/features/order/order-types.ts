@@ -7,6 +7,7 @@ export type PaymentStatus = (typeof orders.$inferSelect)["paymentStatus"];
 export interface OrderItemRecord {
   productId: number;
   variantId: number;
+  productSlug: string;
   productName: string;
   variantLabel: string;
   sku: string;

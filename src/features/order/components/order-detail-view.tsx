@@ -69,10 +69,7 @@ export default function OrderDetailView({
       : null;
 
   return (
-    <StorefrontShell
-      activePage="orders"
-      cartCount={cart.totalCount}
-    >
+    <StorefrontShell activePage="orders" cartCount={cart.totalCount}>
       <main className="flex-1 py-5 sm:py-7">
         <Container>
           <Breadcrumb className="mb-4">
@@ -377,6 +374,14 @@ export default function OrderDetailView({
                             <p className="text-sm font-semibold text-brand-navy">
                               {item.productName}
                             </p>
+                            {order.status === "delivered" && (
+                              <Link
+                                href={`/products/${item.productSlug}`}
+                                className="text-xs font-semibold text-brand-primary hover:underline"
+                              >
+                                Đánh giá
+                              </Link>
+                            )}
                             <p className="text-xs text-text-muted mt-0.5">
                               {item.variantLabel} ·{" "}
                               <span className="font-mono">{item.sku}</span>

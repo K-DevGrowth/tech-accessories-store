@@ -1,5 +1,6 @@
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, getTableColumns, inArray } from "drizzle-orm";
 import { db } from "@/db/db";
+import { products } from "@/db/schema/catalog";
 import { orderItems, orderStatusEvents, orders } from "@/db/schema/sales";
 import type { OrderRecord } from "./order-types";
 
@@ -11,8 +12,9 @@ async function attachOrderDetails(
   const orderIds = orderRows.map((order) => order.id);
   const [items, events] = await Promise.all([
     db
-      .select()
+      .select({ ...getTableColumns(orderItems), productSlug: products.slug })
       .from(orderItems)
+      .innerJoin(products, eq(products.id, orderItems.productId))
       .where(inArray(orderItems.orderId, orderIds))
       .orderBy(asc(orderItems.id)),
     db
@@ -51,20 +53,21 @@ async function attachOrderDetails(
     note: order.note ?? undefined,
     createdAt: order.createdAt.toISOString(),
     items: (itemsByOrder.get(order.id) ?? []).map((item) => ({
-        productId: item.productId,
-        variantId: item.variantId,
-        productName: item.productName,
-        variantLabel: item.variantLabel,
-        sku: item.sku,
-        imageUrl: item.imageUrl,
-        unitPrice: item.unitPrice,
-        quantity: item.quantity,
+      productId: item.productId,
+      variantId: item.variantId,
+      productSlug: item.productSlug,
+      productName: item.productName,
+      variantLabel: item.variantLabel,
+      sku: item.sku,
+      imageUrl: item.imageUrl,
+      unitPrice: item.unitPrice,
+      quantity: item.quantity,
     })),
     events: (eventsByOrder.get(order.id) ?? []).map((event) => ({
-        fromStatus: event.fromStatus,
-        toStatus: event.toStatus,
-        note: event.note ?? undefined,
-        createdAt: event.createdAt.toISOString(),
+      fromStatus: event.fromStatus,
+      toStatus: event.toStatus,
+      note: event.note ?? undefined,
+      createdAt: event.createdAt.toISOString(),
     })),
   }));
 }

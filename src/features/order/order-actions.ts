@@ -96,6 +96,7 @@ export async function createOrder(
           id: productVariants.id,
           productId: products.id,
           productName: products.name,
+          productSlug: products.slug,
           productActive: products.isActive,
           sku: productVariants.sku,
           attributes: productVariants.attributes,
@@ -112,7 +113,9 @@ export async function createOrder(
         throw new OrderActionError("Một sản phẩm trong giỏ không còn tồn tại.");
       }
 
-      const productIds = [...new Set(variantRows.map((item) => item.productId))];
+      const productIds = [
+        ...new Set(variantRows.map((item) => item.productId)),
+      ];
       const imageRows = await tx
         .select({
           productId: productImages.productId,
@@ -149,11 +152,13 @@ export async function createOrder(
 
         return {
           productId: variant.productId,
+          productSlug: variant.productSlug,
           variantId: variant.id,
           productName: variant.productName,
           variantLabel,
           sku: variant.sku,
-          imageUrl: variant.imageUrl ?? imageByProduct.get(variant.productId) ?? null,
+          imageUrl:
+            variant.imageUrl ?? imageByProduct.get(variant.productId) ?? null,
           unitPrice: variant.price,
           quantity: requested.quantity,
         };
@@ -268,7 +273,10 @@ export async function createOrder(
   } catch (error) {
     return {
       success: false,
-      error: getOrderActionError(error, "Không thể tạo đơn hàng. Vui lòng thử lại."),
+      error: getOrderActionError(
+        error,
+        "Không thể tạo đơn hàng. Vui lòng thử lại.",
+      ),
     };
   }
 }
@@ -417,7 +425,10 @@ export async function updateAdminOrderStatus(
 ): Promise<ActionResult<OrderTransitionData>> {
   const adminId = await getCurrentAdminId();
   if (!adminId) {
-    return { success: false, error: "Bạn không có quyền thực hiện thao tác này." };
+    return {
+      success: false,
+      error: "Bạn không có quyền thực hiện thao tác này.",
+    };
   }
 
   try {
@@ -446,7 +457,10 @@ export async function markCodOrderPaid(
 ): Promise<ActionResult> {
   const adminId = await getCurrentAdminId();
   if (!adminId) {
-    return { success: false, error: "Bạn không có quyền thực hiện thao tác này." };
+    return {
+      success: false,
+      error: "Bạn không có quyền thực hiện thao tác này.",
+    };
   }
 
   try {
@@ -476,7 +490,10 @@ export async function markCodOrderPaid(
   } catch (error) {
     return {
       success: false,
-      error: getOrderActionError(error, "Không thể cập nhật trạng thái thanh toán."),
+      error: getOrderActionError(
+        error,
+        "Không thể cập nhật trạng thái thanh toán.",
+      ),
     };
   }
 }
@@ -486,7 +503,10 @@ export async function markOnlineOrderPaid(
 ): Promise<ActionResult> {
   const adminId = await getCurrentAdminId();
   if (!adminId) {
-    return { success: false, error: "Bạn không có quyền thực hiện thao tác này." };
+    return {
+      success: false,
+      error: "Bạn không có quyền thực hiện thao tác này.",
+    };
   }
 
   try {
@@ -507,7 +527,8 @@ export async function markOnlineOrderPaid(
     if (!updatedOrder) {
       return {
         success: false,
-        error: "Không tìm thấy đơn chuyển khoản chưa thanh toán hoặc đơn đã bị hủy.",
+        error:
+          "Không tìm thấy đơn chuyển khoản chưa thanh toán hoặc đơn đã bị hủy.",
       };
     }
 

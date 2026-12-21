@@ -40,7 +40,7 @@ export default function ProductPage({
     categories,
   );
 
-  const tabs = [{ slug: "all", name: "Tất cả" }, ...categories];
+  const tabs = [...categories];
 
   async function handleAddToCart(productName: string, variantId: number) {
     const added = await cart.addVariantToCart(variantId);
@@ -81,8 +81,26 @@ export default function ProductPage({
               aria-label="Danh mục sản phẩm"
               className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 -mx-1 px-1"
             >
+              <button
+                type="button"
+                role="tab"
+                onClick={() => setSelectedSlug("all")}
+                className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                  true
+                    ? "bg-brand-navy text-white"
+                    : "text-text-secondary hover:text-brand-navy hover:bg-surface-card"
+                }`}
+              >
+                Tất cả {products.length}
+              </button>
+
               {tabs.map((tab) => {
                 const isActive = selectedSlug === tab.slug;
+
+                const productsList = products.filter(
+                  (p) => p.category.slug === tab.slug,
+                );
+
                 return (
                   <button
                     key={tab.slug}
@@ -96,7 +114,7 @@ export default function ProductPage({
                         : "text-text-secondary hover:text-brand-navy hover:bg-surface-card"
                     }`}
                   >
-                    {tab.name}
+                    {tab.name} {productsList.length}
                   </button>
                 );
               })}
